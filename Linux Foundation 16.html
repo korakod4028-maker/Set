@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Linux Foundation 16</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{color-scheme:dark;--bg:#0f1117;--s:#1a1d27;--s2:#222636;--s3:#2a2f44;--bd:#2e3349;--t:#e8eaf6;--t2:#9ea3c0;--t3:#6b7094;--ac:#7c83f5;--acb:rgba(124,131,245,.12);--acbd:rgba(124,131,245,.3);--g:#1db87a;--gb:rgba(29,184,122,.1);--gbd:rgba(29,184,122,.3);--a:#f5a623;--ab:rgba(245,166,35,.1);--abd:rgba(245,166,35,.3);--r:#f56565;--rb:rgba(245,101,101,.1);--rbd:rgba(245,101,101,.3);--mono:'JetBrains Mono','Fira Code','Courier New',monospace;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans Thai',sans-serif}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:var(--bg);color:var(--t);font-family:var(--sans);padding:20px 14px;line-height:1.6}
+.wrap{max-width:780px;margin:0 auto}
+.hero{background:var(--s);border:1px solid var(--bd);border-radius:16px;padding:24px;margin-bottom:16px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#1db87a,#7c83f5,#f56565)}
+.badge{display:inline-block;background:var(--acb);color:var(--ac);font-size:11px;font-weight:600;padding:3px 12px;border-radius:20px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:10px;border:1px solid var(--acbd)}
+h1{font-size:25px;letter-spacing:-.3px}
+h1 code{background:var(--acb);color:var(--ac);padding:2px 8px;border-radius:6px;font-family:var(--mono);font-size:21px}
+.sub{font-size:14px;color:var(--t2);margin-top:4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{background:var(--s2);border:1px solid var(--bd);border-radius:20px;padding:3px 12px;font-size:12px;color:var(--t2)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:16px;background:var(--s);padding:8px;border-radius:14px;border:1px solid var(--bd)}
+.tab{padding:8px 14px;border-radius:10px;border:0;background:transparent;color:var(--t2);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--sans);white-space:nowrap}
+.tab.on{background:var(--ac);color:#fff}
+.sec{display:none}.sec.show{display:block}
+.card{background:var(--s);border:1px solid var(--bd);border-radius:10px;padding:18px;margin-bottom:12px}
+.ct{font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:12px}
+p,li{font-size:13.5px;color:var(--t2)}
+p+p{margin-top:8px}
+strong{color:var(--t);font-weight:600}
+code{font-family:var(--mono);background:var(--s3);color:var(--ac);padding:1px 6px;border-radius:4px;font-size:12px}
+ul{padding-left:18px}li{margin:4px 0}
+.row{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--bd);align-items:flex-start}
+.row:last-child{border:0;padding-bottom:0}
+.cmd{font-family:var(--mono);font-size:12.5px;background:var(--acb);color:var(--ac);padding:4px 10px;border-radius:6px;border:1px solid var(--acbd);flex-shrink:0;white-space:nowrap}
+.box{border-radius:8px;padding:11px 14px;margin-top:12px;font-size:13px;line-height:1.6}
+.box.g{background:var(--gb);border:1px solid var(--gbd);color:var(--g)}
+.box.w{background:var(--ab);border:1px solid var(--abd);color:var(--a)}
+.box.e{background:var(--rb);border:1px solid var(--rbd);color:var(--r)}
+.box code{background:rgba(255,255,255,.08);color:inherit}
+.term{background:#0a0c12;border:1px solid var(--bd);border-radius:8px;padding:14px 16px;font-family:var(--mono);font-size:12.5px;color:#a8b4d8;overflow-x:auto;line-height:1.9;white-space:pre}
+.f0{color:var(--r)}.f1{color:var(--a)}.f2{color:var(--g)}.f3{color:#64b5f6}.f4{color:var(--ac)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.wrapx{overflow-x:auto}
+.tbl th{background:var(--s3);color:var(--t2);font-size:11px;text-transform:uppercase;padding:9px 12px;text-align:left}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--bd);color:var(--t2);vertical-align:top}
+.tbl td:first-child{font-family:var(--mono);font-size:12px;color:var(--ac);white-space:nowrap}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:12px;margin-right:6px}
+.tag.fix{background:var(--rb);color:var(--r);border:1px solid var(--rbd)}
+.tag.add{background:var(--gb);color:var(--g);border:1px solid var(--gbd)}
+.fields{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
+.fl{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:8px 4px;text-align:center}
+.fl b{display:block;font-family:var(--mono);font-size:17px}
+.fl small{font-size:10.5px;color:var(--t3)}
+input.in{width:100%;background:#0a0c12;border:1px solid var(--bd);border-radius:8px;color:var(--t);font-family:var(--mono);font-size:16px;padding:10px 12px}
+.pres{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pb{background:var(--s2);border:1px solid var(--bd);color:var(--t2);border-radius:8px;padding:6px 10px;font-family:var(--mono);font-size:12px;cursor:pointer}
+.pb:hover{border-color:var(--ac);color:var(--ac)}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:8px 16px;font-size:13px;cursor:pointer;font-family:var(--sans)}
+.btn.o{background:var(--s3);color:var(--t2)}
+.opt{display:block;width:100%;text-align:left;background:var(--s2);border:1px solid var(--bd);color:var(--t);border-radius:8px;padding:10px 12px;font-size:13.5px;margin-top:7px;cursor:pointer;font-family:var(--sans)}
+.opt:hover:not(:disabled){border-color:var(--ac)}
+.opt.ok{background:var(--gb);border-color:var(--g)}.opt.bad{background:var(--rb);border-color:var(--r)}
+.exp{display:none;margin-top:10px}
+.sc{font-size:34px;font-weight:700;color:var(--ac)}
+@media(max-width:520px){.cmd{white-space:normal}.row{flex-direction:column;gap:6px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hero">
+<span class="badge">Linux Foundation · Lesson 16</span>
+<h1>Crontab <code>cron</code></h1>
+<div class="sub">ตั้งเวลารันงานอัตโนมัติ — สรุป · ตัวถอดรหัส · แก้ไข/เพิ่มเติม · แบบฝึกหัด (เตรียม Cloud Engineer)</div>
+<div class="chips"><span class="chip">⏱ ~25 นาที</span><span class="chip">🛠 DevOps / SysAdmin</span><span class="chip">✚ มีหัวข้อเสริม</span></div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+
+<!-- 1 SUMMARY -->
+<div class="sec show" id="s0">
+<div class="card"><div class="ct">1 · Cron vs Crontab</div>
+<div class="row"><span class="cmd">cron</span><p><strong>Daemon</strong> ทำงานเบื้องหลังตั้งแต่บูต คอยเช็กตารางทุกนาทีแล้วรันคำสั่งตามเวลา</p></div>
+<div class="row"><span class="cmd">crontab</span><p><strong>ตารางงาน</strong> (ไฟล์) ที่ cron มาอ่าน — และเป็นชื่อคำสั่งสำหรับจัดการตารางด้วย</p></div>
+<div class="term"><span class="f1">systemctl status cron.service</span>   # Debian/Ubuntu
+<span class="f1">systemctl status crond.service</span>  # RHEL/CentOS/Fedora
+<span class="f1">pgrep -a cron</span>                  # ดีกว่า ps aux | grep cron</div>
+<div class="box w">⚠ <code>ps aux | grep cron</code> จะเจอบรรทัดของ <code>grep</code> เองปนมาด้วย — ใช้ <code>pgrep</code> จะสะอาดกว่า</div></div>
+
+<div class="card"><div class="ct">2 · ตำแหน่งของ Crontab</div>
+<div class="wrapx"><table class="tbl"><tr><th>ที่อยู่</th><th>คืออะไร</th></tr>
+<tr><td>/etc/crontab</td><td>ตารางระดับระบบ — แก้ได้เฉพาะ root/admin และ<strong>มีช่อง user</strong>ก่อนคำสั่ง</td></tr>
+<tr><td>/etc/cron.d/</td><td>ไฟล์ตารางแยกต่อแอป/แพ็กเกจ (รูปแบบเดียวกับ /etc/crontab มีช่อง user)</td></tr>
+<tr><td>/etc/cron.hourly|daily|weekly|monthly</td><td>โฟลเดอร์ใส่ script รันตามคาบ (รันผ่าน <code>run-parts</code>)</td></tr>
+<tr><td>/var/spool/cron/crontabs/</td><td>Crontab รายผู้ใช้ (รวม root) — Debian/Ubuntu <strong>ห้ามแก้ตรงๆ ใช้ crontab -e</strong></td></tr></table></div>
+<div class="box g">💡 Anacron เหมาะกับเครื่องที่ไม่เปิดตลอด: ถ้าพลาดเวลาเพราะปิดเครื่อง จะรันชดเชยตอนเปิดเครื่อง (cron ธรรมดาจะข้ามไปเลย)</div></div>
+
+<div class="card"><div class="ct">3 · Syntax — 5 ช่องเวลา + คำสั่ง</div>
+<div class="term"><span class="f0">*</span>  <span class="f1">*</span>  <span class="f2">*</span>  <span class="f3">*</span>  <span class="f4">*</span>  command
+<span class="f0">│</span>  <span class="f1">│</span>  <span class="f2">│</span>  <span class="f3">│</span>  <span class="f4">└─ Day of Week  0-7 (0 และ 7 = อาทิตย์)</span>
+<span class="f0">│</span>  <span class="f1">│</span>  <span class="f2">│</span>  <span class="f3">└──── Month        1-12 หรือ jan-dec</span>
+<span class="f0">│</span>  <span class="f1">│</span>  <span class="f2">└─────── Day of Month 1-31</span>
+<span class="f0">│</span>  <span class="f1">└────────── Hour         0-23</span>
+<span class="f0">└───────────── Minute       0-59</span></div>
+<div class="row"><span class="cmd">12 9 23 * *</span><p>09:12 ของ<strong>วันที่ 23 ทุกเดือน</strong></p></div>
+<div class="row"><span class="cmd">1 17 * * 2</span><p>17:01 <strong>ทุกวันอังคาร</strong></p></div>
+<div class="box w">* = "ทุกค่า" และความละเอียดต่ำสุดคือ <strong>1 นาที</strong> · ใน /etc/crontab ให้ใส่ user ก่อนคำสั่ง เช่น <code>0 3 * * * root /usr/local/bin/backup.sh</code></div></div>
+
+<div class="card"><div class="ct">4 · คำสั่งจัดการ + Good Practice</div>
+<div class="row"><span class="cmd">crontab -l</span><p>ดูตารางของตัวเอง (List)</p></div>
+<div class="row"><span class="cmd">crontab -e</span><p>แก้ไขตาราง (Edit) — ตรวจ syntax ตอนบันทึก</p></div>
+<div class="row"><span class="cmd">>/dev/null 2>&1</span><p>ทิ้ง stdout + stderr ทั้งหมด (จากบทที่ 15: Streams) ไม่ให้ cron ส่งเมลสแปม</p></div>
+<div class="box g">✅ ใช้ <strong>absolute path</strong> เสมอ (<code>/usr/bin/ls</code>) เพราะ cron เปิด shell ใหม่ที่มี <code>$PATH</code> สั้นมาก อาจหาคำสั่งไม่เจอ</div></div>
+
+<div class="card"><div class="ct">5 · ตรวจ Log (Ubuntu)</div>
+<div class="term"><span class="f1">grep CRON /var/log/syslog</span>
+<span class="f1">journalctl -u cron</span>
+<span class="f1">systemctl status cron.service</span></div></div>
+</div>
+
+<!-- 2 DECODER -->
+<div class="sec" id="s1">
+<div class="card"><div class="ct">ตัวถอดรหัส Cron Expression</div>
+<p>พิมพ์ 5 ช่องเวลา หรือกดตัวอย่าง แล้วดูว่าแต่ละช่องหมายถึงอะไร</p>
+<input class="in" id="ex" value="*/15 9-17 * * 1-5" autocomplete="off" spellcheck="false">
+<div class="pres" id="pres"></div>
+<div class="fields" id="flds"></div>
+<div id="dec"></div></div>
+</div>
+
+<!-- 3 EXTRA -->
+<div class="sec" id="s2">
+<div class="card"><div class="ct">แก้ไขข้อมูลที่คลาดเคลื่อน</div>
+<p><span class="tag fix">แก้</span><strong>cron.hourly/daily ไม่ได้รันผ่าน Anacron ทั้งหมด</strong></p>
+<p><code>cron.hourly</code> ถูก cron เรียกเสมอ ส่วน daily/weekly/monthly บน Debian/Ubuntu: ถ้าติดตั้ง anacron ไว้ จะให้ anacron รัน (เช็กบรรทัด <code>test -x /usr/sbin/anacron</code> ใน /etc/crontab) ถ้าไม่มีก็ให้ cron รันแทน</p></div>
+<div class="card"><p><span class="tag fix">แก้</span><strong>วันที่ + วันในสัปดาห์ = OR ไม่ใช่ AND</strong></p>
+<p>ถ้าตั้งทั้ง Day of Month และ Day of Week (ไม่ใช่ *) cron รัน<strong>เมื่อตรงข้อใดข้อหนึ่ง</strong> เช่น <code>0 8 13 * 5</code> รันทั้งวันที่ 13 <em>และ</em>ทุกวันศุกร์ — นี่คือเหตุผลจริงที่ไม่ควรตั้งคู่กัน</p></div>
+<div class="card"><p><span class="tag fix">แก้</span><strong>ชื่อ service / path / log ต่างกันตามดิสโทร</strong></p>
+<div class="wrapx"><table class="tbl"><tr><th>รายการ</th><th>Debian/Ubuntu</th><th>RHEL/CentOS</th></tr>
+<tr><td>Service</td><td>cron.service</td><td>crond.service</td></tr>
+<tr><td>User crontabs</td><td>/var/spool/cron/crontabs/</td><td>/var/spool/cron/</td></tr>
+<tr><td>Log</td><td>/var/log/syslog</td><td>/var/log/cron</td></tr></table></div></div>
+
+<div class="card"><div class="ct">✚ หัวข้อที่ขาด — ต้องรู้สำหรับงานจริง</div>
+<p><strong>ตัวอักษรพิเศษ</strong></p>
+<div class="wrapx"><table class="tbl"><tr><th>สัญลักษณ์</th><th>ความหมาย</th><th>ตัวอย่าง</th></tr>
+<tr><td>,</td><td>หลายค่า</td><td>0 8,20 * * * → 08:00 และ 20:00</td></tr>
+<tr><td>-</td><td>ช่วง</td><td>0 9 * * 1-5 → จันทร์–ศุกร์</td></tr>
+<tr><td>/</td><td>ทุกๆ n (step)</td><td>*/5 * * * * → ทุก 5 นาที</td></tr></table></div></div>
+<div class="card"><p><strong>Shortcut strings</strong></p>
+<div class="wrapx"><table class="tbl"><tr><th>String</th><th>เทียบเท่า</th></tr>
+<tr><td>@reboot</td><td>รันครั้งเดียวตอนบูต</td></tr><tr><td>@hourly</td><td>0 * * * *</td></tr><tr><td>@daily</td><td>0 0 * * *</td></tr><tr><td>@weekly</td><td>0 0 * * 0</td></tr><tr><td>@monthly</td><td>0 0 1 * *</td></tr></table></div></div>
+<div class="card"><p><strong>Environment ของ cron</strong></p>
+<p>cron มี env น้อยมาก (<code>SHELL=/bin/sh</code>, PATH ประมาณ <code>/usr/bin:/bin</code>) ตั้งตัวแปรบนหัวไฟล์ crontab ได้:</p>
+<div class="term" style="margin-top:8px">SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+MAILTO=admin@example.com   # ว่าง "" = ไม่ส่งเมล</div>
+<div class="box w">⚠ เครื่องหมาย <code>%</code> ในคำสั่งมีความหมายพิเศษ (newline) ต้องเขียน <code>\%</code> เช่น <code>date +\%F</code></div></div>
+<div class="card"><p><strong>Log แทนการทิ้งทั้งหมด</strong></p>
+<div class="term" style="margin-top:8px">*/10 * * * * /opt/job.sh >> /var/log/job.log 2>&1</div>
+<p style="margin-top:8px">ลำดับสำคัญ: <code>>file 2>&1</code> ถูก, <code>2>&1 >file</code> ผิด · งานจริงควรเก็บ log เพื่อ debug แทน /dev/null</p></div>
+<div class="card"><p><strong>ความปลอดภัย / การควบคุม</strong></p>
+<ul><li><code>crontab -r</code> <strong>ลบตารางทั้งหมดทันที ไม่ถามยืนยัน</strong> (เติม <code>-i</code> ให้ถาม) — แนะนำ backup ก่อน: <code>crontab -l > cron.bak</code></li>
+<li><code>crontab -u alice -l</code> — ดู/แก้ของผู้ใช้อื่น (ต้องใช้ root)</li>
+<li><code>/etc/cron.allow</code> / <code>/etc/cron.deny</code> — กำหนดว่าใครใช้ crontab ได้ (allow มีผลเหนือ deny)</li></ul></div>
+<div class="card"><p><strong>ปัญหางานซ้อน + DST</strong></p>
+<ul><li>งานที่นานกว่าคาบจะรันซ้อนกัน → ใช้ <code>flock -n /tmp/job.lock /opt/job.sh</code></li>
+<li>cron ใช้เวลาตามโซนของเครื่อง งานช่วงเปลี่ยน DST อาจข้ามหรือรันซ้ำ — เซิร์ฟเวอร์คลาวด์นิยมตั้ง UTC</li></ul></div>
+<div class="card"><p><strong>Cron vs systemd timer vs at</strong></p>
+<ul><li><strong>cron</strong> — เรียบง่าย พกพาข้ามระบบ</li><li><strong>systemd timer</strong> — มี log ใน journal, รันชดเชย (<code>Persistent=true</code>), จัดการ dependency · ดูด้วย <code>systemctl list-timers</code></li><li><strong>at</strong> — รันครั้งเดียวตามเวลาที่ระบุ</li><li>Cloud: ถ้าเครื่องหลายตัว/ autoscale ใช้ Kubernetes CronJob, EventBridge Scheduler ฯลฯ (ใช้ cron expression คล้ายกัน)</li></ul></div>
+<div class="card"><div class="ct">Troubleshooting: cron ไม่รัน</div>
+<ul><li>1. service active? <code>systemctl status cron</code></li><li>2. ดู log: <code>journalctl -u cron</code></li><li>3. ใช้ absolute path / ตั้ง PATH หรือยัง</li><li>4. script มีสิทธิ์ <code>chmod +x</code> + shebang ถูกต้อง</li><li>5. ไฟล์ใน /etc/cron.d ต้องเป็น root, ไม่ writable โดยคนอื่น, <strong>ชื่อไม่มีจุด</strong> (Debian run-parts ข้าม) และ<strong>ลงท้ายด้วย newline</strong></li><li>6. ทดสอบมือด้วย <code>env -i /bin/sh -c 'คำสั่ง'</code> เพื่อจำลอง env ของ cron</li></ul></div>
+</div>
+
+<!-- 4 CHEAT -->
+<div class="sec" id="s3">
+<div class="card"><div class="ct">Cheat Sheet — Expression ยอดนิยม</div>
+<div id="cheat"></div></div>
+<div class="card"><div class="ct">คำสั่งที่ใช้บ่อย</div>
+<div class="row"><span class="cmd">crontab -l</span><p>ดูตาราง</p></div><div class="row"><span class="cmd">crontab -e</span><p>แก้ไข</p></div><div class="row"><span class="cmd">crontab -l > bak</span><p>สำรอง</p></div><div class="row"><span class="cmd">crontab -r</span><p>ลบทั้งหมด ⚠</p></div><div class="row"><span class="cmd">crontab -u user -l</span><p>ดูของ user อื่น</p></div><div class="row"><span class="cmd">journalctl -u cron</span><p>ดู log</p></div></div>
+</div>
+
+<!-- 5 PRACTICE -->
+<div class="sec" id="s4">
+<div class="card"><div class="ct">แบบฝึกหัด A · เขียน cron expression</div>
+<p>คิดคำตอบก่อน แล้วกด "ดูเฉลย"</p><div id="ex-list" style="margin-top:10px"></div></div>
+<div class="card"><div class="ct">แบบฝึกหัด B · Quiz</div><div id="quiz"></div></div>
+</div>
+</div>
+
+<script>
+var TABS=['📖 สรุป','🔍 ตัวถอดรหัส','✚ แก้/เพิ่มเติม','📋 Cheat Sheet','✏️ แบบฝึกหัด'];
+var tb=document.getElementById('tabs');
+TABS.forEach(function(t,i){var b=document.createElement('button');b.className='tab'+(i?'':' on');b.textContent=t;b.onclick=function(){
+document.querySelectorAll('.tab').forEach(function(x,j){x.classList.toggle('on',i==j)});
+document.querySelectorAll('.sec').forEach(function(x,j){x.classList.toggle('show',i==j)});};tb.appendChild(b)});
+
+/* Decoder */
+var LAB=['Minute','Hour','Day of Month','Month','Day of Week'],RNG=['0-59','0-23','1-31','1-12','0-7'];
+var PRE=['* * * * *','*/5 * * * *','0 3 * * *','30 8 * * 1-5','0 0 1 * *','12 9 23 * *','1 17 * * 2','0 8,20 * * *','*/15 9-17 * * 1-5'];
+function explain(v,i){
+ var u=['นาที','ชั่วโมง','วันที่','เดือน','วัน'][i];
+ if(v=='*')return 'ทุก'+u;
+ var m=v.match(/^\*\/(\d+)$/);if(m)return 'ทุกๆ '+m[1]+' '+u;
+ if(/^\d+$/.test(v))return 'ค่า '+v;
+ if(/^\d+-\d+$/.test(v))return 'ช่วง '+v;
+ if(/^[\d,]+$/.test(v))return 'เฉพาะ '+v.split(',').join(' และ ');
+ if(/^\d+-\d+\/\d+$/.test(v))return 'ช่วง '+v;
+ return v;}
+function render(){
+ var s=document.getElementById('ex').value.trim().split(/\s+/),f=document.getElementById('flds'),d=document.getElementById('dec');
+ f.innerHTML='';d.innerHTML='';
+ for(var i=0;i<5;i++){f.innerHTML+='<div class="fl"><b class="f'+i+'">'+(s[i]||'?')+'</b><small>'+LAB[i]+'<br>'+RNG[i]+'</small></div>'}
+ if(s.length!=5){d.innerHTML='<div class="box w">ต้องมี 5 ช่อง (ตอนนี้มี '+s.length+')</div>';return}
+ var h='<div class="box g">';for(var i=0;i<5;i++)h+='<span class="f'+i+'">●</span> '+LAB[i]+': <strong>'+explain(s[i],i)+'</strong><br>';h+='</div>';
+ if(s[2]!='*'&&s[4]!='*')h+='<div class="box e">⚠ ตั้งทั้งวันที่และวันในสัปดาห์ → cron ใช้ <strong>OR</strong> (รันเมื่อตรงข้อใดข้อหนึ่ง)</div>';
+ d.innerHTML=h;}
+document.getElementById('ex').oninput=render;
+PRE.forEach(function(p){var b=document.createElement('button');b.className='pb';b.textContent=p;b.onclick=function(){document.getElementById('ex').value=p;render()};document.getElementById('pres').appendChild(b)});
+render();
+
+/* Cheat */
+[['* * * * *','ทุกนาที'],['*/5 * * * *','ทุก 5 นาที'],['0 * * * *','ต้นชั่วโมงทุกชั่วโมง'],['0 2 * * *','ตี 2 ทุกวัน'],['0 9 * * 1-5','09:00 จันทร์–ศุกร์'],['30 23 * * 0','23:30 ทุกวันอาทิตย์'],['0 0 1 * *','เที่ยงคืนวันที่ 1 ทุกเดือน'],['0 0 1 1 *','ปีใหม่ ทุก 1 ม.ค.'],['@reboot','ตอนบูตเครื่อง']].forEach(function(r){
+ document.getElementById('cheat').innerHTML+='<div class="row"><span class="cmd">'+r[0]+'</span><p>'+r[1]+'</p></div>'});
+
+/* Exercises */
+var EX=[
+['รันทุกวัน 02:30 สคริปต์ /opt/backup.sh','30 2 * * * /opt/backup.sh'],
+['ทุก 10 นาที ตลอดวัน','*/10 * * * * คำสั่ง'],
+['08:00 ทุกวันจันทร์ถึงศุกร์','0 8 * * 1-5 คำสั่ง'],
+['วันที่ 1 และ 15 ของเดือน เวลา 00:00','0 0 1,15 * * คำสั่ง'],
+['รัน /opt/job.sh ทุกชั่วโมง เก็บทั้ง output และ error ลง /var/log/job.log (ต่อท้ายไฟล์)','0 * * * * /opt/job.sh >> /var/log/job.log 2>&1'],
+['ทุกวันอาทิตย์ 04:00 ใน /etc/crontab โดยรันเป็น root','0 4 * * 0 root /opt/weekly.sh  ← อย่าลืมช่อง user']];
+EX.forEach(function(e,i){var d=document.createElement('div');d.style.cssText='border-top:1px solid var(--bd);padding:12px 0';
+d.innerHTML='<p><strong>'+(i+1)+'.</strong> '+e[0]+'</p><button class="btn o" style="margin-top:8px">ดูเฉลย</button><div class="term exp">'+e[1]+'</div>';
+d.querySelector('button').onclick=function(){var x=d.querySelector('.exp');x.style.display=x.style.display=='block'?'none':'block'};
+document.getElementById('ex-list').appendChild(d)});
+
+/* Quiz */
+var Q=[
+['Cron กับ Crontab ต่างกันอย่างไร?',['Cron คือ daemon, Crontab คือตารางงาน','สองคำนี้เหมือนกัน','Cron คือไฟล์, Crontab คือ daemon','Crontab ใช้ได้เฉพาะ root'],0,'Cron = service เบื้องหลัง · Crontab = ตารางงานที่ cron อ่าน'],
+['คำสั่งใดเปิดแก้ไข crontab ของตัวเอง?',['crontab -l','crontab -e','crontab -r','cron -e'],1,'-e = edit, -l = list, -r = remove'],
+['"12 9 23 * *" รันเมื่อไร?',['09:12 ทุกวัน','12:09 วันที่ 23','09:12 วันที่ 23 ทุกเดือน','23:09 ทุกวันที่ 12'],2,'ลำดับ: นาที ชั่วโมง วันที่ เดือน วันในสัปดาห์'],
+['ไฟล์ใดมีช่อง username ก่อนคำสั่ง?',['crontab -e ของ user','/etc/crontab','/var/spool/cron/crontabs/alice','ทุกไฟล์'],1,'System-wide (/etc/crontab, /etc/cron.d/*) ต้องระบุ user'],
+['ทำไมควรใช้ absolute path ใน cron?',['เร็วกว่า','cron มี $PATH จำกัด อาจหาคำสั่งไม่เจอ','บังคับโดย syntax','ลดการใช้ RAM'],1,'cron เปิด shell ใหม่ที่ environment ไม่เหมือน login shell'],
+['"0 8 13 * 5" รันเมื่อไร?',['08:00 เฉพาะศุกร์ที่ 13','08:00 ทุกวันที่ 13 หรือทุกวันศุกร์','08:00 ทุกวันศุกร์','ไม่รันเลย'],1,'DOM และ DOW ถ้าตั้งคู่กันเป็น OR'],
+['"*/5 * * * *" หมายถึง?',['5 นาทีของทุกชั่วโมง','ทุกๆ 5 นาที','ทุก 5 ชั่วโมง','ทุก 5 วินาที'],1,'*/n = ทุกๆ n หน่วย · cron ละเอียดสุดที่นาที ไม่มีวินาที'],
+['อันตรายของ crontab -r คืออะไร?',['แค่ดูตาราง','ลบ crontab ทั้งหมดทันทีโดยไม่ถาม','รีสตาร์ท cron','ลบเฉพาะบรรทัดล่าสุด'],1,'ควร backup ด้วย crontab -l > bak ก่อนเสมอ'],
+['งานนานกว่าคาบจนรันซ้อนกัน ควรใช้อะไร?',['sleep','flock','nice','kill -9'],1,'flock -n lockfile cmd ป้องกันรันซ้อน'],
+['รัน daily script บนเครื่องที่ปิด-เปิดบ่อย ควรพึ่งอะไร?',['Anacron','at','sleep loop','cron.hourly'],0,'Anacron รันชดเชยงานที่พลาดเวลาเพราะปิดเครื่อง']];
+var qi=0,sc=0,qb=document.getElementById('quiz');
+function showQ(){
+ if(qi>=Q.length){qb.innerHTML='<div class="sc">'+sc+' / '+Q.length+'</div><p>'+(sc>=8?'ยอดเยี่ยม พร้อมใช้งานจริง 🎉':sc>=6?'ดีแล้ว ทบทวนแท็บ "แก้/เพิ่มเติม" อีกรอบ':'อ่านสรุปอีกรอบแล้วลองใหม่')+'</p><button class="btn" style="margin-top:10px" onclick="qi=0;sc=0;showQ()">ทำใหม่</button>';return}
+ var q=Q[qi];qb.innerHTML='<div class="ct">ข้อ '+(qi+1)+' / '+Q.length+'</div><p style="color:var(--t);font-size:15px">'+q[0]+'</p>';
+ q[1].forEach(function(o,i){var b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=function(){
+  var all=qb.querySelectorAll('.opt');all.forEach(function(x,j){x.disabled=true;if(j==q[2])x.classList.add('ok')});
+  if(i==q[2])sc++;else b.classList.add('bad');
+  var e=document.createElement('div');e.className='box '+(i==q[2]?'g':'w');e.textContent=q[3];qb.appendChild(e);
+  var n=document.createElement('button');n.className='btn';n.style.marginTop='12px';n.textContent=qi==Q.length-1?'ดูคะแนน':'ข้อถัดไป →';n.onclick=function(){qi++;showQ()};qb.appendChild(n)};qb.appendChild(b)});}
+showQ();
+</script>
+</body>
+</html>

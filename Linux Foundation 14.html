@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux Foundation 14 — Work with Logs</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;
+  --surface:#1a1d27;
+  --surface2:#222636;
+  --surface3:#2a2f44;
+  --border:#2e3349;
+  --border2:#3d4565;
+  --text:#e8eaf6;
+  --text2:#9ea3c0;
+  --text3:#6b7094;
+  --accent:#7c83f5;
+  --accent-bg:rgba(124,131,245,0.12);
+  --accent-border:rgba(124,131,245,0.3);
+  --green:#1db87a;
+  --green-bg:rgba(29,184,122,0.1);
+  --green-border:rgba(29,184,122,0.3);
+  --amber:#f5a623;
+  --amber-bg:rgba(245,166,35,0.1);
+  --amber-border:rgba(245,166,35,0.3);
+  --red:#f56565;
+  --red-bg:rgba(245,101,101,0.1);
+  --red-border:rgba(245,101,101,0.3);
+  --mono:'JetBrains Mono','Fira Code','Courier New',monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --radius:10px;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;padding:24px 16px}
+.wrap{max-width:780px;margin:0 auto}
+
+/* Hero */
+.hero{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px 28px 24px;margin-bottom:20px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#1db87a,#7c83f5,#f56565)}
+.badge{display:inline-block;background:var(--accent-bg);color:var(--accent);font-size:11px;font-weight:600;padding:3px 12px;border-radius:20px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:12px;border:1px solid var(--accent-border)}
+.hero-title{font-size:26px;font-weight:700;margin-bottom:6px;letter-spacing:-.3px}
+.hero-title code{background:var(--accent-bg);color:var(--accent);padding:2px 8px;border-radius:6px;font-family:var(--mono);font-size:22px}
+.hero-sub{font-size:14px;color:var(--text2)}
+.meta-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--text2)}
+
+/* Tabs */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;background:var(--surface);padding:8px;border-radius:14px;border:1px solid var(--border)}
+.tab{padding:8px 18px;border-radius:10px;border:none;background:transparent;color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:all .15s;display:flex;align-items:center;gap:6px}
+.tab.active{background:var(--accent);color:#fff}
+.tab:hover:not(.active){background:var(--surface3);color:var(--text)}
+.section{display:none}
+.section.show{display:block}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:14px}
+.card-title{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.card-title span{font-size:16px}
+
+/* Command rows */
+.cmd-row{display:flex;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)}
+.cmd-row:last-child{border-bottom:none;padding-bottom:0}
+.cmd{font-family:var(--mono);font-size:12.5px;background:var(--accent-bg);color:var(--accent);padding:4px 10px;border-radius:6px;white-space:nowrap;flex-shrink:0;border:1px solid var(--accent-border);min-width:fit-content}
+.cmd-desc{font-size:13px;color:var(--text2);line-height:1.6}
+.cmd-desc strong{color:var(--text);font-weight:500}
+.cmd-desc code{background:var(--surface3);color:var(--accent);padding:1px 5px;border-radius:4px;font-family:var(--mono);font-size:11.5px}
+
+/* Info boxes */
+.info-box{background:var(--green-bg);border:1px solid var(--green-border);border-radius:8px;padding:12px 14px;margin-top:12px}
+.info-box p{font-size:13px;color:var(--green);line-height:1.6}
+.info-box p code{background:rgba(29,184,122,.15);color:var(--green);padding:1px 5px;border-radius:4px;font-family:var(--mono);font-size:11.5px}
+.warn-box{background:var(--amber-bg);border:1px solid var(--amber-border);border-radius:8px;padding:12px 14px;margin-top:12px}
+.warn-box p{font-size:13px;color:var(--amber);line-height:1.6}
+.warn-box p code{background:rgba(245,166,35,.15);color:var(--amber);padding:1px 5px;border-radius:4px;font-family:var(--mono);font-size:11.5px}
+
+/* ls -l table */
+.term{background:#0a0c12;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-family:var(--mono);font-size:12.5px;color:#a8b4d8;margin-bottom:14px;overflow-x:auto;line-height:2}
+.t-perm{color:#f56565}
+.t-link{color:var(--text3)}
+.t-owner{color:#1db87a}
+.t-group{color:#7c83f5}
+.t-size{color:#f5a623}
+.t-date{color:#64b5f6}
+.t-name{color:#e8eaf6}
+.col-table{width:100%;border-collapse:collapse;font-size:13px}
+.col-table th{background:var(--surface3);color:var(--text2);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:9px 12px;text-align:left;border-bottom:1px solid var(--border)}
+.col-table td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top;line-height:1.5}
+.col-table tr:last-child td{border-bottom:none}
+.col-table td:first-child{font-family:var(--mono);font-size:12px;color:var(--accent);background:var(--accent-bg);border-radius:4px;font-weight:600;white-space:nowrap}
+.col-table td:nth-child(2){color:var(--text);font-weight:500}
+
+/* Perm grid */
+.perm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border-radius:8px;overflow:hidden;margin:12px 0}
+.perm-cell{background:var(--surface2);padding:10px;text-align:center}
+.perm-cell .pl{font-size:11px;color:var(--text3);margin-bottom:5px}
+.perm-cell .pv{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--text)}
+.perm-cell .ps{font-size:11px;color:var(--text2);margin-top:3px}
+
+/* Timestamps */
+.ts-row{display:grid;grid-template-columns:100px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);align-items:start}
+.ts-row:last-child{border-bottom:none}
+.ts-badge{font-family:var(--mono);font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;text-align:center}
+.ts-mtime{background:rgba(124,131,245,.15);color:#7c83f5;border:1px solid rgba(124,131,245,.3)}
+.ts-atime{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.ts-ctime{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border)}
+.ts-info{font-size:13px;line-height:1.6}
+.ts-info strong{color:var(--text);font-weight:600;display:block;margin-bottom:2px}
+.ts-info span{color:var(--text2)}
+.ts-info small{color:var(--text3);font-size:11.5px;display:block;margin-top:4px;font-family:var(--mono)}
+
+/* Cheat sheet */
+.cmd-row.highlight{background:var(--surface3);border-radius:8px;margin:2px 0;padding:9px 12px}
+
+/* Quiz */
+.q-wrap{margin-bottom:14px}
+.q-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.q-num{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.q-text{font-size:15px;font-weight:500;color:var(--text);margin-bottom:14px;line-height:1.6}
+.q-opts{display:flex;flex-direction:column;gap:7px}
+.q-opt{padding:11px 15px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-size:13px;font-family:var(--sans);cursor:pointer;text-align:left;transition:all .12s;line-height:1.5}
+.q-opt:hover:not(.disabled){background:var(--surface3);border-color:var(--border2);color:var(--text)}
+.q-opt.correct{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+.q-opt.wrong{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+.q-opt.disabled{cursor:default}
+.q-explain{margin-top:12px;font-size:13px;color:var(--text2);line-height:1.7;background:var(--surface2);padding:12px 14px;border-radius:8px;border-left:3px solid var(--accent);display:none}
+.q-explain.show{display:block}
+.q-explain code{background:var(--surface3);color:var(--accent);padding:1px 5px;border-radius:4px;font-family:var(--mono);font-size:11.5px}
+
+.score-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;display:none}
+.score-label{font-size:15px;font-weight:600;color:var(--text);margin-bottom:8px}
+.score-bar{height:6px;background:var(--surface3);border-radius:3px;overflow:hidden}
+.score-fill{height:100%;border-radius:3px;background:var(--green);transition:width .5s ease}
+.score-sub{font-size:13px;color:var(--text2);margin-top:8px}
+
+.reset-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border-radius:10px;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-size:13px;font-weight:500;font-family:var(--sans);cursor:pointer;margin-top:8px;transition:all .12s}
+.reset-btn:hover{background:var(--surface2);border-color:var(--accent)}
+
+/* Tips */
+.tip-row{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.tip-row:last-child{border-bottom:none}
+.tip-icon{color:var(--accent);font-size:16px;flex-shrink:0;margin-top:1px;width:20px}
+.tip-text{font-size:13px;color:var(--text2);line-height:1.6}
+.tip-text code{background:var(--surface3);color:var(--accent);padding:1px 5px;border-radius:4px;font-family:var(--mono);font-size:11.5px}
+.tip-text strong{color:var(--text)}
+
+.section-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin:18px 0 8px;padding-left:2px}
+.section-label:first-child{margin-top:0}
+
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:520px){.cols{grid-template-columns:1fr}.tab{padding:7px 12px;font-size:12px}}
+
+footer{text-align:center;font-size:12px;color:var(--text3);margin-top:28px;padding-top:20px;border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hero">
+  <div class="badge">Linux Foundation</div>
+  <div class="hero-title">Module 14 — Work with <code>Logs</code></div>
+  <div class="hero-sub">คู่มือทบทวนฉบับสมบูรณ์ พร้อมแบบทดสอบ · Cloud Engineer Edition</div>
+  <div class="meta-chips"><span class="chip">📂 Log Files</span><span class="chip">🚦 Severity</span><span class="chip">📖 journalctl</span><span class="chip">🔧 rsyslog / logrotate</span><span class="chip">📋 Cheat Sheet</span><span class="chip">✏️ Quiz 12 ข้อ</span></div>
+</div>
+<div class="tabs">
+  <button class="tab active" onclick="showTab('ref',this)">📂 Log Files</button>
+  <button class="tab" onclick="showTab('sev',this)">🚦 Severity</button>
+  <button class="tab" onclick="showTab('jc',this)">📖 journalctl</button>
+  <button class="tab" onclick="showTab('ops',this)">🔧 Ops</button>
+  <button class="tab" onclick="showTab('cheat',this)">📋 Cheat Sheet</button>
+  <button class="tab" onclick="showTab('quiz',this)">✏️ Quiz</button>
+</div>
+
+<div id="ref" class="section show">
+  <div class="section-label">ตำแหน่งและหลักการ</div>
+  <div class="card">
+    <div class="card-title"><span>📁</span> /var/log</div>
+    <div class="cmd-row"><span class="cmd">/var/log</span><span class="cmd-desc">ตำแหน่งเริ่มต้นของ Log ทั้งหมด</span></div>
+    <div class="cmd-row"><span class="cmd">/var/log/journal</span><span class="cmd-desc">ที่เก็บ journald แบบ binary (ถ้าตั้ง persistent)</span></div>
+    <div class="info-box"><p><strong>Best Practice:</strong> แยก <code>/var/log</code> เป็น partition / volume ของตัวเอง เพื่อไม่ให้ Log กินพื้นที่ <code>/</code> จนเต็ม</p></div>
+  </div>
+  <div class="section-label">Text Logs — Debian/Ubuntu เทียบ RHEL</div>
+  <div class="card">
+    <table class="col-table">
+      <thead><tr><th>#</th><th>งาน</th><th>Debian / Ubuntu</th><th>RHEL / Rocky / Amazon</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Log ระบบทั่วไป</td><td>/var/log/syslog</td><td>/var/log/messages</td></tr>
+        <tr><td>2</td><td>Authentication, sudo, ssh</td><td>/var/log/auth.log</td><td>/var/log/secure</td></tr>
+        <tr><td>3</td><td>Kernel</td><td>/var/log/kern.log</td><td>รวมใน messages</td></tr>
+        <tr><td>4</td><td>Package</td><td>/var/log/dpkg.log</td><td>/var/log/dnf.log</td></tr>
+        <tr><td>5</td><td>Boot</td><td>/var/log/boot.log</td><td>/var/log/boot.log</td></tr>
+        <tr><td>6</td><td>Cron</td><td>ใน syslog</td><td>/var/log/cron</td></tr>
+      </tbody>
+    </table>
+    <div class="warn-box"><p>⚠️ <strong>dmesg เป็นคำสั่ง</strong> อ่าน Kernel Ring Buffer (วนรอบ ข้อมูลเก่าถูกเขียนทับ) — distro ใหม่หลายตัวไม่มีไฟล์ syslog ต้องใช้ <code>journalctl</code></p></div>
+  </div>
+  <div class="section-label">Binary Logs — ห้าม cat</div>
+  <div class="card">
+    <div class="cmd-row"><span class="cmd">wtmp</span><span class="cmd-desc">ประวัติ login/logout/reboot → <code>last</code></span></div>
+    <div class="cmd-row"><span class="cmd">btmp</span><span class="cmd-desc">login ที่ล้มเหลว → <code>sudo lastb</code></span></div>
+    <div class="cmd-row"><span class="cmd">utmp</span><span class="cmd-desc">ผู้ใช้ที่ล็อกอินอยู่ตอนนี้ → <code>who</code>, <code>w</code></span></div>
+    <div class="cmd-row"><span class="cmd">lastlog</span><span class="cmd-desc">login ล่าสุดของแต่ละ user → <code>lastlog</code></span></div>
+    <div class="cmd-row"><span class="cmd">faillog</span><span class="cmd-desc">เลิกใช้เป็นส่วนใหญ่ ปัจจุบันใช้ <code>faillock</code></span></div>
+    <div class="info-box"><p>Application logs แยกโฟลเดอร์ใต้ <code>/var/log</code> เช่น <code>/var/log/nginx/access.log</code>, <code>/var/log/audit/audit.log</code> ส่วน container เขียนออก stdout แล้วดูด้วย <code>docker logs</code> / <code>kubectl logs</code></p></div>
+  </div>
+  <div class="section-label">อ่าน Text Log</div>
+  <div class="card">
+    <div class="cmd-row"><span class="cmd">tail -n 50 f</span><span class="cmd-desc">50 บรรทัดสุดท้าย</span></div>
+    <div class="cmd-row"><span class="cmd">tail -f f</span><span class="cmd-desc">ตามแบบ real-time (Ctrl+C ออก)</span></div>
+    <div class="cmd-row"><span class="cmd">tail -F f</span><span class="cmd-desc"><strong>ตามต่อแม้ไฟล์ถูก rotate</strong> — เหมาะกับงานจริงกว่า</span></div>
+    <div class="cmd-row"><span class="cmd">grep -i -C3 err f</span><span class="cmd-desc">ค้นหา + แสดงบรรทัดรอบข้าง 3 บรรทัด</span></div>
+    <div class="cmd-row"><span class="cmd">zgrep OOM f*</span><span class="cmd-desc">ค้นในไฟล์ที่ rotate และบีบอัด .gz</span></div>
+    <div class="cmd-row"><span class="cmd">logger 'msg'</span><span class="cmd-desc">ส่งข้อความเข้า syslog เช่น <code>logger -t app -p local0.info 'hi'</code></span></div>
+  </div>
+</div>
+
+<div id="sev" class="section">
+  <div class="card">
+    <div class="card-title"><span>🚦</span> Syslog Severity Levels</div>
+    <table class="col-table">
+      <thead><tr><th>Lv</th><th>ชื่อ</th><th>ความหมาย</th><th>ใช้เมื่อ</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>emerg</td><td>ระบบล่ม</td><td>แอปไม่ควรใช้</td></tr>
+        <tr><td>1</td><td>alert</td><td>ต้องแก้ทันที</td><td>เช่น DB หลักตาย</td></tr>
+        <tr><td>2</td><td>crit</td><td>วิกฤต</td><td>ส่วนประกอบสำคัญพัง</td></tr>
+        <tr><td>3</td><td>err</td><td>ข้อผิดพลาด</td><td>ทำงานล้มเหลว</td></tr>
+        <tr><td>4</td><td>warning</td><td>คำเตือน</td><td>อาจเกิดปัญหา</td></tr>
+        <tr><td>5</td><td>notice</td><td>ปกติแต่สำคัญ</td><td>เหตุการณ์น่าสังเกต</td></tr>
+        <tr><td>6</td><td>info</td><td>ข้อมูลทั่วไป</td><td>สถานะปกติ</td></tr>
+        <tr><td>7</td><td>debug</td><td>ดีบัก</td><td>กินดิสก์มาก เปิดเฉพาะไล่ปัญหา</td></tr>
+      </tbody>
+    </table>
+    <div class="warn-box"><p>⚠️ <strong>กฎสำคัญ:</strong> ตัวเลขน้อย = รุนแรงกว่า และการกรองที่ระดับหนึ่งรวม <strong>ระดับนั้นและรุนแรงกว่า</strong> เช่น <code>-p err</code> = err, crit, alert, emerg</p></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>🏷️</span> Facility</div>
+    <div class="cmd-desc">บอกว่า Log มาจากส่วนไหน: <code>kern</code> <code>user</code> <code>mail</code> <code>daemon</code> <code>auth</code> <code>authpriv</code> <code>cron</code> <code>syslog</code> และ <code>local0</code>–<code>local7</code> (ให้แอปของเราใช้) รูปแบบ <code>facility.priority</code> เช่น <code>auth.err</code></div>
+  </div>
+</div>
+
+<div id="jc" class="section">
+  <div class="card">
+    <div class="card-title"><span>⚙️</span> แนวคิดและการตั้งค่า</div>
+    <div class="cmd-desc">journald เก็บ Log เป็น <strong>binary แบบมีโครงสร้าง</strong> (มี PID, UID, unit, boot ID) ค้นหาและกรองเร็ว ใช้ร่วมกับ rsyslog ได้</div>
+    <div class="term">sudo mkdir -p /var/log/journal<br>sudo nano /etc/systemd/journald.conf   <span class="t-link"># Storage=persistent</span><br>sudo systemctl restart systemd-journald<br>journalctl --list-boots</div>
+    <div class="warn-box"><p>⚠️ ถ้าไม่มี <code>/var/log/journal</code> Log จะอยู่ใน <code>/run/log/journal</code> และ <strong>หายเมื่อ reboot</strong> · ค่า Storage: volatile, persistent, auto, none · จำกัดขนาดด้วย <code>SystemMaxUse=</code></p></div>
+  </div>
+  <div class="section-label">ดูพื้นฐาน</div>
+  <div class="card">
+    <div class="cmd-row"><span class="cmd">journalctl</span><span class="cmd-desc">ดู Log ทั้งหมด (q ออก)</span></div>
+    <div class="cmd-row"><span class="cmd">-n 50 / -r</span><span class="cmd-desc">50 บรรทัดล่าสุด / เรียงใหม่ไปเก่า</span></div>
+    <div class="cmd-row"><span class="cmd">-f</span><span class="cmd-desc">ตามแบบ real-time (เหมือน tail -f)</span></div>
+    <div class="cmd-row"><span class="cmd">-xe</span><span class="cmd-desc">ท้ายสุดพร้อมคำอธิบาย ใช้ไล่ service ที่ start ไม่ขึ้น</span></div>
+  </div>
+  <div class="section-label">กรอง</div>
+  <div class="card">
+    <div class="cmd-row"><span class="cmd">--list-boots</span><span class="cmd-desc">รายการ boot และ Boot ID</span></div>
+    <div class="cmd-row"><span class="cmd">-b / -b 0 / -b -1</span><span class="cmd-desc">boot ปัจจุบัน / ปัจจุบัน / <strong>ก่อนหน้า</strong></span></div>
+    <div class="cmd-row"><span class="cmd">-u nginx.service</span><span class="cmd-desc">เฉพาะ unit (ใช้ -u ซ้ำได้)</span></div>
+    <div class="cmd-row"><span class="cmd">-p err -b</span><span class="cmd-desc">err ถึง emerg ใน boot นี้</span></div>
+    <div class="cmd-row"><span class="cmd">-k</span><span class="cmd-desc">Kernel log (เทียบ dmesg)</span></div>
+    <div class="cmd-row"><span class="cmd">_PID=8088</span><span class="cmd-desc">กรองตาม Process ID</span></div>
+    <div class="cmd-row"><span class="cmd">_UID=33</span><span class="cmd-desc">กรองตาม User ID (เช่น www-data)</span></div>
+    <div class="cmd-row"><span class="cmd">-g 'timeout'</span><span class="cmd-desc">ค้นด้วย regex ในข้อความ</span></div>
+    <div class="cmd-row"><span class="cmd">--since / --until</span><span class="cmd-desc"><code>--since '5 minutes ago'</code>, <code>--since yesterday</code></span></div>
+    <div class="cmd-row"><span class="cmd">-o json-pretty</span><span class="cmd-desc">เอาต์พุต JSON อ่านง่าย (ต่อ jq ได้)</span></div>
+    <div class="info-box"><p>หลายเงื่อนไข = AND เช่น <code>journalctl -u nginx -p err --since '1 hour ago' -b --no-pager</code></p></div>
+  </div>
+  <div class="section-label">ดูแลขนาด</div>
+  <div class="card">
+    <div class="cmd-row"><span class="cmd">--disk-usage</span><span class="cmd-desc">journal ใช้ดิสก์เท่าไร</span></div>
+    <div class="cmd-row"><span class="cmd">--vacuum-size=500M</span><span class="cmd-desc">ลดให้ไม่เกิน 500MB</span></div>
+    <div class="cmd-row"><span class="cmd">--vacuum-time=2weeks</span><span class="cmd-desc">ลบที่เก่ากว่า 2 สัปดาห์</span></div>
+  </div>
+</div>
+
+<div id="ops" class="section">
+  <div class="section-label">rsyslog</div>
+  <div class="card">
+    <div class="card-title"><span>📝</span> /etc/rsyslog.conf และ /etc/rsyslog.d/</div>
+    <div class="term">auth,authpriv.*   /var/log/auth.log<br>local3.*          /var/log/myapp.log<br>*.*               @@logserver.example.com:514<br><span class="t-link"># @ = UDP, @@ = TCP</span></div>
+    <div class="cmd-row"><span class="cmd">rsyslogd -N1</span><span class="cmd-desc">ตรวจ syntax ก่อน restart</span></div>
+    <div class="cmd-row"><span class="cmd">systemctl restart rsyslog</span><span class="cmd-desc">ใช้ค่าใหม่</span></div>
+  </div>
+  <div class="section-label">logrotate</div>
+  <div class="card">
+    <div class="card-title"><span>♻️</span> /etc/logrotate.d/myapp</div>
+    <div class="term">/var/log/myapp/*.log {<br>&nbsp;&nbsp;daily<br>&nbsp;&nbsp;rotate 14<br>&nbsp;&nbsp;compress<br>&nbsp;&nbsp;missingok<br>&nbsp;&nbsp;notifempty<br>&nbsp;&nbsp;postrotate<br>&nbsp;&nbsp;&nbsp;&nbsp;systemctl reload myapp<br>&nbsp;&nbsp;endscript<br>}</div>
+    <div class="cmd-row"><span class="cmd">logrotate -d file</span><span class="cmd-desc">dry-run ดูว่าจะทำอะไร</span></div>
+    <div class="cmd-row"><span class="cmd">logrotate -f file</span><span class="cmd-desc">บังคับ rotate ทันที</span></div>
+    <div class="warn-box"><p>⚠️ แอปต้อง reopen ไฟล์หลัง rotate (reload ใน <code>postrotate</code> หรือใช้ <code>copytruncate</code>)</p></div>
+  </div>
+  <div class="section-label">Workflow ไล่ปัญหา</div>
+  <div class="card">
+    <div class="tip-row"><span class="tip-icon">1</span><span class="tip-text">กำหนดช่วงเวลาที่เกิดปัญหา</span></div>
+    <div class="tip-row"><span class="tip-icon">2</span><span class="tip-text"><code>systemctl status svc</code> และ <code>systemctl --failed</code></span></div>
+    <div class="tip-row"><span class="tip-icon">3</span><span class="tip-text"><code>journalctl -u svc --since '30 min ago' -p warning</code></span></div>
+    <div class="tip-row"><span class="tip-icon">4</span><span class="tip-text">เช็ก Kernel: <code>journalctl -k</code> (OOM, disk, network)</span></div>
+    <div class="tip-row"><span class="tip-icon">5</span><span class="tip-text">เทียบเวลากับ deploy / config change ล่าสุด แล้วบันทึกผลใน ticket</span></div>
+  </div>
+  <div class="section-label">งานจริงบน Cloud</div>
+  <div class="card">
+    <div class="tip-row"><span class="tip-icon">🌐</span><span class="tip-text"><strong>Centralized logging:</strong> ส่ง Log ออกนอกเครื่อง (rsyslog TCP/TLS, CloudWatch Agent, Fluent Bit, ELK, Loki) เพราะเครื่อง auto-scaling ถูกลบแล้ว Log หาย</span></div>
+    <div class="tip-row"><span class="tip-icon">🔒</span><span class="tip-text"><strong>Security:</strong> สิทธิ์ 640, ส่ง Log ออกทันที, <code>auditd</code> + <code>ausearch</code>, อย่าเก็บรหัสผ่าน/token ใน Log</span></div>
+    <div class="tip-row"><span class="tip-icon">🕒</span><span class="tip-text"><strong>เวลา:</strong> ใช้ NTP/chrony และ UTC เพื่อเทียบ Log ข้ามเครื่อง</span></div>
+    <div class="tip-row"><span class="tip-icon">💽</span><span class="tip-text"><strong>ดิสก์เต็มแต่ลบแล้วไม่คืน:</strong> <code>sudo lsof +L1</code> หาไฟล์ที่ถูกลบแต่ยังเปิดค้าง แล้ว restart บริการ · ล้างไฟล์ด้วย <code>truncate -s 0</code> แทน rm</span></div>
+    <div class="tip-row"><span class="tip-icon">☸️</span><span class="tip-text"><code>kubectl logs pod --previous</code> ดู Log ของ container ที่ crash ไปแล้ว</span></div>
+  </div>
+</div>
+
+<div id="cheat" class="section">
+  <div class="card">
+    <div class="card-title"><span>📋</span> Cheat Sheet</div>
+    <div class="cmd-row highlight"><span class="cmd">journalctl -f</span><span class="cmd-desc">ดู Log สด</span></div>
+    <div class="cmd-row"><span class="cmd">journalctl -u nginx -b</span><span class="cmd-desc">Log ของ service ใน boot นี้</span></div>
+    <div class="cmd-row highlight"><span class="cmd">journalctl -p err -b</span><span class="cmd-desc">err ขึ้นไป</span></div>
+    <div class="cmd-row"><span class="cmd">journalctl -b -1 -e</span><span class="cmd-desc">ท้าย boot ก่อน (ไล่สาเหตุ reboot)</span></div>
+    <div class="cmd-row highlight"><span class="cmd">journalctl -k</span><span class="cmd-desc">Kernel log</span></div>
+    <div class="cmd-row"><span class="cmd">journalctl --since '1 hour ago'</span><span class="cmd-desc">ตามช่วงเวลา</span></div>
+    <div class="cmd-row highlight"><span class="cmd">sudo tail -F /var/log/syslog</span><span class="cmd-desc">ตาม Log ไฟล์ แม้ rotate</span></div>
+    <div class="cmd-row"><span class="cmd">last / sudo lastb / who</span><span class="cmd-desc">login สำเร็จ / ล้มเหลว / ตอนนี้</span></div>
+    <div class="cmd-row highlight"><span class="cmd">dmesg -T</span><span class="cmd-desc">Kernel buffer เวลาอ่านง่าย</span></div>
+    <div class="cmd-row"><span class="cmd">logger -p local0.info 'x'</span><span class="cmd-desc">ส่งข้อความเข้า syslog</span></div>
+    <div class="cmd-row highlight"><span class="cmd">journalctl --disk-usage</span><span class="cmd-desc">ขนาด journal</span></div>
+    <div class="cmd-row"><span class="cmd">du -sh /var/log/* | sort -h</span><span class="cmd-desc">หาไฟล์ Log ที่ใหญ่สุด</span></div>
+    <div class="term" style="margin-top:14px">grep 'Failed password' /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -nr | head<br><span class="t-link"># IP ที่พยายาม SSH ผิดมากที่สุด (Ubuntu)</span></div>
+  </div>
+</div>
+
+<div id="quiz" class="section">
+  <div class="score-card" id="score-card">
+    <div class="score-label" id="score-label">คะแนน: 0 / 0</div>
+    <div class="score-bar"><div class="score-fill" id="score-fill" style="width:0%"></div></div>
+    <div class="score-sub" id="score-sub"></div>
+  </div>
+  <div id="quiz-container"></div>
+  <button class="reset-btn" onclick="resetQuiz()">↺ เริ่มใหม่ทั้งหมด</button>
+</div>
+</div>
+<footer>Linux Foundation · Module 14: Work with Logs · Cloud Engineer Study Card</footer>
+
+<script>
+const questions=[
+{q:"ตำแหน่งเริ่มต้นของ Log บน Linux คือที่ใด?",opts:["/etc/log","/var/log","/usr/log","/opt/log"],ans:1,exp:"Log เก็บที่ <code>/var/log</code> และควรแยกเป็น filesystem ต่างหากเพื่อกันไม่ให้ / เต็ม"},
+{q:"บน Ubuntu ไฟล์ใดบันทึก login, sudo และการเปลี่ยนรหัสผ่าน?",opts:["syslog","kern.log","auth.log","dpkg.log"],ans:2,exp:"<code>auth.log</code> เก็บเหตุการณ์ authentication ส่วน RHEL family ใช้ <code>/var/log/secure</code>"},
+{q:"Rocky Linux ใช้ไฟล์ใดแทน auth.log?",opts:["/var/log/secure","/var/log/messages","/var/log/cron","/var/log/dnf.log"],ans:0,exp:"RHEL family: <code>secure</code> = auth, <code>messages</code> = syslog ทั่วไป"},
+{q:"ระดับใดรุนแรงที่สุด?",opts:["crit","alert","emerg","err"],ans:2,exp:"<code>emerg</code> = 0 รุนแรงสุด ตัวเลขน้อยกว่า = รุนแรงกว่า"},
+{q:"journalctl -p err -b แสดงระดับใดบ้าง?",opts:["เฉพาะ err","err และ warning","err, crit, alert, emerg","ทุกระดับ"],ans:2,exp:"การกรอง priority รวมระดับนั้นและ <strong>รุนแรงกว่า</strong>"},
+{q:"คำสั่งใดอ่านประวัติ login ที่ล้มเหลว?",opts:["last","lastlog","who","lastb"],ans:3,exp:"<code>lastb</code> อ่าน <code>btmp</code> (ต้องใช้ root) ส่วน <code>last</code> อ่าน wtmp"},
+{q:"ทำให้ journald เก็บ Log ข้าม reboot ต้องทำอะไร?",opts:["Storage=volatile","สร้าง /var/log/journal + Storage=persistent แล้ว restart journald","ลบ /run/log/journal","ติดตั้ง rsyslog"],ans:1,exp:"ต้องมีไดเรกทอรี, ตั้ง Storage=persistent และ restart <code>systemd-journald</code> ตรวจด้วย <code>--list-boots</code>"},
+{q:"tail -F ดีกว่า tail -f อย่างไร?",opts:["เร็วกว่า","ตามไฟล์ต่อได้แม้ถูก rotate","แสดงสี","อ่าน binary ได้"],ans:1,exp:"<code>-F</code> = follow by name + retry ตามไฟล์ใหม่หลัง logrotate"},
+{q:"ใน rsyslog สัญลักษณ์ @@ หมายถึง?",opts:["UDP","TCP","เขียนลงไฟล์","ส่งอีเมล"],ans:1,exp:"<code>@</code> = UDP, <code>@@</code> = TCP ใช้ TCP/TLS สำหรับงานจริง"},
+{q:"journalctl -b -1 แสดง Log ของ boot ใด?",opts:["ปัจจุบัน","ก่อนหน้า","แรกสุด","ทุก boot"],ans:1,exp:"<code>-b 0</code> = ปัจจุบัน, <code>-b -1</code> = ก่อนหน้า เหมาะไล่สาเหตุ crash/reboot"},
+{q:"ลบไฟล์ Log 5GB แล้ว df -h ยังเต็ม สาเหตุที่น่าจะเป็นที่สุด?",opts:["df เสีย","โปรเซสยังเปิดไฟล์ที่ถูกลบค้างอยู่","ต้อง reboot เท่านั้น","ไฟล์ถูกบีบอัด"],ans:1,exp:"ตรวจด้วย <code>sudo lsof +L1</code> แล้ว restart/reload บริการ ครั้งหน้าใช้ <code>truncate -s 0</code> แทน rm"},
+{q:"dmesg คืออะไร?",opts:["ไฟล์ log ของ SSH","คำสั่งอ่าน Kernel Ring Buffer","ไฟล์ binary ของ login","service ของ journald"],ans:1,exp:"<code>dmesg</code> อ่าน Kernel Ring Buffer เทียบเท่า <code>journalctl -k</code>"}
+];
+let answered={},correct=0;
+function buildQuiz(){const c=document.getElementById('quiz-container');c.innerHTML='';questions.forEach((q,i)=>{const d=document.createElement('div');d.className='q-wrap';d.innerHTML=`<div class="q-card"><div class="q-num">ข้อที่ ${i+1} จาก ${questions.length} ข้อ</div><div class="q-text">${q.q}</div><div class="q-opts">${q.opts.map((o,j)=>`<button class="q-opt" onclick="answer(${i},${j})" id="opt-${i}-${j}">${o}</button>`).join('')}</div><div class="q-explain" id="exp-${i}">💡 ${q.exp}</div></div>`;c.appendChild(d);});}
+function answer(qi,oi){if(answered[qi]!==undefined)return;answered[qi]=oi;const q=questions[qi];for(let j=0;j<q.opts.length;j++){const b=document.getElementById(`opt-${qi}-${j}`);b.classList.add('disabled');if(j===q.ans)b.classList.add('correct');else if(j===oi)b.classList.add('wrong');}document.getElementById(`exp-${qi}`).classList.add('show');if(oi===q.ans)correct++;updateScore();}
+function updateScore(){const t=Object.keys(answered).length;document.getElementById('score-card').style.display='block';document.getElementById('score-label').textContent=`คะแนน: ${correct} / ${t} ข้อ`;const p=t?Math.round(correct/t*100):0;document.getElementById('score-fill').style.width=p+'%';let m=`ตอบไปแล้ว ${t} จาก ${questions.length} ข้อ`;if(t===questions.length){m=p>=90?'ยอดเยี่ยม! พร้อมสำหรับงาน Cloud Engineer แล้ว 🎯':p>=70?'ดีมาก! ทบทวนข้อที่ผิดแล้วลุยต่อได้เลย 👍':'ทบทวนแท็บอื่นแล้วลองใหม่อีกครั้งนะครับ 💪';}document.getElementById('score-sub').textContent=m;}
+function resetQuiz(){answered={};correct=0;document.getElementById('score-card').style.display='none';buildQuiz();}
+function showTab(id,el){document.querySelectorAll('.section').forEach(s=>s.classList.remove('show'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById(id).classList.add('show');el.classList.add('active');}
+buildQuiz();
+</script>
+</body>
+</html>

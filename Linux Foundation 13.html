@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux Foundation 13: Elevate Privileges</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#10161d;
+    --panel:#171f28;
+    --panel-2:#1d2731;
+    --border:#2a3644;
+    --text:#dde5eb;
+    --text-dim:#8fa0af;
+    --amber:#e8a33d;
+    --amber-dim:#7a5a26;
+    --green:#5fb87a;
+    --red:#d9634c;
+    --blue:#5b9bd1;
+    --code-bg:#0b1015;
+    --radius:6px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'IBM Plex Sans Thai', sans-serif;
+    line-height:1.65;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px 80px;}
+
+  header.top{
+    border-bottom:1px solid var(--border);
+    background:linear-gradient(180deg,#141b23,#10161d);
+    padding:28px 20px 22px;
+  }
+  header.top .inner{max-width:980px;margin:0 auto;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--amber);
+    font-size:13px;
+    letter-spacing:0.02em;
+  }
+  h1{
+    font-size:26px;
+    margin:8px 0 6px;
+    font-weight:700;
+    color:#fff;
+  }
+  .subtitle{color:var(--text-dim);font-size:14.5px;max-width:640px;}
+
+  nav.tabs{
+    display:flex;
+    gap:2px;
+    border-bottom:1px solid var(--border);
+    margin-top:22px;
+    overflow-x:auto;
+  }
+  nav.tabs button{
+    background:transparent;
+    border:none;
+    color:var(--text-dim);
+    font-family:'IBM Plex Sans Thai',sans-serif;
+    font-size:14.5px;
+    padding:12px 16px;
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+    white-space:nowrap;
+  }
+  nav.tabs button.active{
+    color:var(--amber);
+    border-bottom:2px solid var(--amber);
+  }
+  nav.tabs button:hover{color:var(--text);}
+
+  section.panel{display:none;padding-top:28px;}
+  section.panel.active{display:block;}
+
+  h2.sec-title{
+    font-size:19px;
+    color:#fff;
+    margin:34px 0 6px;
+    padding-bottom:8px;
+    border-bottom:1px solid var(--border);
+  }
+  h2.sec-title:first-child{margin-top:0;}
+  h2.sec-title .num{color:var(--amber);font-family:'IBM Plex Mono',monospace;margin-right:8px;}
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:16px 18px;
+    margin:14px 0;
+  }
+  .card.warn{border-color:var(--red);background:#201417;}
+  .card.warn .tag{color:var(--red);}
+  .card.tip{border-color:var(--green);background:#131f19;}
+  .card.tip .tag{color:var(--green);}
+  .card.extra{border-left:3px solid var(--amber);}
+  .tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    text-transform:uppercase;
+    color:var(--amber);
+    letter-spacing:0.04em;
+    display:block;
+    margin-bottom:6px;
+  }
+
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px;}
+  th,td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top;}
+  th{background:var(--panel-2);color:var(--amber);font-size:13px;}
+  td.mono{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--blue);}
+
+  .term{
+    background:var(--code-bg);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    margin:14px 0;
+    overflow:hidden;
+  }
+  .term .bar{
+    background:#141a20;
+    padding:7px 12px;
+    display:flex;
+    gap:6px;
+    border-bottom:1px solid var(--border);
+  }
+  .term .bar span{width:9px;height:9px;border-radius:50%;background:#3a4653;}
+  .term pre{
+    margin:0;
+    padding:14px 16px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13.5px;
+    color:#c9d4dc;
+    overflow-x:auto;
+    white-space:pre-wrap;
+  }
+  .term pre .cmt{color:var(--text-dim);}
+  .term pre .out{color:var(--green);}
+  .term pre .prompt{color:var(--amber);}
+
+  code.inline{
+    font-family:'IBM Plex Mono',monospace;
+    background:var(--code-bg);
+    border:1px solid var(--border);
+    padding:1px 6px;
+    border-radius:4px;
+    font-size:0.92em;
+    color:#f0c987;
+  }
+
+  /* Flashcards */
+  .fc-controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;color:var(--text-dim);font-size:14px;}
+  .fc-controls button{
+    background:var(--panel-2);border:1px solid var(--border);color:var(--text);
+    padding:8px 14px;border-radius:var(--radius);cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif;
+  }
+  .fc-controls button:hover{border-color:var(--amber);}
+  .flashcard{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    min-height:220px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:34px 26px;
+    cursor:pointer;
+    font-size:17px;
+    position:relative;
+  }
+  .flashcard .side-label{
+    position:absolute;top:14px;left:16px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--amber);text-transform:uppercase;
+  }
+  .flashcard.back{background:#152018;border-color:var(--green);}
+  .flashcard.back .side-label{color:var(--green);}
+  .fc-hint{text-align:center;color:var(--text-dim);font-size:12.5px;margin-top:10px;}
+
+  /* Lab */
+  .lab-step{display:flex;gap:14px;margin:20px 0;}
+  .lab-step .idx{
+    flex:0 0 30px;height:30px;border-radius:50%;
+    background:var(--panel-2);border:1px solid var(--amber);color:var(--amber);
+    display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:13px;
+  }
+  .lab-step .body{flex:1;}
+  .lab-step h4{margin:2px 0 6px;color:#fff;font-size:15px;}
+
+  /* Cheat sheet */
+  .cheat-grid{display:grid;grid-template-columns:1fr;gap:0;}
+  .cheat-row{
+    display:grid;grid-template-columns:200px 1fr;
+    border-bottom:1px solid var(--border);
+    padding:10px 4px;
+    gap:10px;
+  }
+  .cheat-row:first-child{border-top:1px solid var(--border);}
+  .cheat-row .cmd{font-family:'IBM Plex Mono',monospace;color:var(--amber);font-size:13.5px;}
+  .cheat-row .desc{font-size:13.5px;color:var(--text-dim);}
+
+  /* Quiz */
+  .q-block{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin:16px 0;}
+  .q-block .q-title{color:#fff;font-size:15px;margin-bottom:12px;}
+  .opt{
+    display:block;width:100%;text-align:left;
+    background:var(--panel-2);border:1px solid var(--border);color:var(--text);
+    padding:10px 14px;border-radius:var(--radius);margin:7px 0;cursor:pointer;font-size:14px;
+    font-family:'IBM Plex Sans Thai',sans-serif;
+  }
+  .opt:hover{border-color:var(--amber);}
+  .opt.correct{border-color:var(--green);background:#132119;color:var(--green);}
+  .opt.wrong{border-color:var(--red);background:#211414;color:#f0a99e;}
+  .opt[disabled]{cursor:default;}
+  .explain{display:none;margin-top:10px;padding:10px 12px;background:var(--code-bg);border-radius:var(--radius);font-size:13.5px;color:var(--text-dim);border-left:3px solid var(--blue);}
+  .explain.show{display:block;}
+  .quiz-score{
+    position:sticky;top:0;background:var(--bg);padding:14px 0;
+    border-bottom:1px solid var(--border);margin-bottom:10px;
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--amber);
+  }
+  .quiz-score button{
+    background:var(--panel-2);border:1px solid var(--border);color:var(--text);
+    padding:7px 12px;border-radius:var(--radius);cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif;font-size:13px;
+  }
+
+  ul{padding-left:20px;}
+  li{margin:4px 0;}
+  @media(max-width:600px){
+    .cheat-row{grid-template-columns:1fr;}
+    h1{font-size:21px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="inner">
+    <div class="eyebrow">LINUX FOUNDATION · MODULE 13</div>
+    <h1>Elevate Privileges — การยกระดับสิทธิ์ผู้ใช้</h1>
+    <p class="subtitle">สรุปเข้ม + Lab ปฏิบัติจริง + แบบทดสอบ เตรียมความพร้อมสำหรับสายงาน Cloud / Network Engineer — ครอบคลุม su, sudo, /etc/sudoers และแนวคิดด้านความปลอดภัยที่ใช้จริงในระบบ production</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="content">เนื้อหา</button>
+    <button class="tab-btn" data-tab="flash">Flashcards</button>
+    <button class="tab-btn" data-tab="lab">Lab ปฏิบัติ</button>
+    <button class="tab-btn" data-tab="cheat">Cheat Sheet</button>
+    <button class="tab-btn" data-tab="quiz">แบบทดสอบ</button>
+  </nav>
+
+  <!-- ============ CONTENT TAB ============ -->
+  <section class="panel active" id="content">
+
+    <h2 class="sec-title"><span class="num">01</span>ประเภทของผู้ใช้ในระบบ Linux</h2>
+    <table>
+      <tr><th>ประเภท</th><th>สิทธิ์</th><th>ตัวอย่างในโลกจริง</th></tr>
+      <tr><td><b>Normal User</b></td><td>เข้าถึงไฟล์/โปรแกรมได้ตามสิทธิ์ที่กำหนด</td><td>บัญชีพนักงานทั่วไปบนเซิร์ฟเวอร์</td></tr>
+      <tr><td><b>Root User</b></td><td>สิทธิ์สูงสุด ทำได้ทุกอย่างในระบบ (UID 0)</td><td>ควรใช้เฉพาะกรณีจำเป็นเท่านั้น</td></tr>
+      <tr><td><b>User with Elevated Privileges</b></td><td>ผู้ใช้ปกติที่ได้รับอนุญาตให้ใช้ <code class="inline">sudo</code> รันคำสั่งบางส่วนหรือทั้งหมดในสิทธิ์ root</td><td>DevOps/SysAdmin ที่ดูแลเซิร์ฟเวอร์</td></tr>
+    </table>
+
+    <div class="card extra">
+      <span class="tag">เพิ่มเติม — Cloud Context</span>
+      แนวคิดนี้คือหลักการ <b>Principle of Least Privilege</b> เดียวกับที่ใช้ใน IAM Policy ของ AWS/GCP/Azure — ให้สิทธิ์เท่าที่จำเป็นต่องานเท่านั้น ไม่ใช่ให้สิทธิ์ root/Admin ทุกคนแบบเหมารวม เพราะยิ่งมีคนใช้สิทธิ์สูงมากเท่าไร พื้นผิวความเสี่ยง (attack surface) ก็ยิ่งกว้างขึ้นเท่านั้น
+    </div>
+
+    <h2 class="sec-title"><span class="num">02</span>สลับผู้ใช้ด้วยคำสั่ง su (Substitute User)</h2>
+    <div class="term">
+      <div class="bar"><span></span><span></span><span></span></div>
+      <pre><span class="cmt"># สลับไปเป็น student1 พร้อมโหลด environment ของ student1 มาด้วย</span>
+<span class="prompt">$</span> su - student1
+Password: <span class="cmt">(ต้องใส่รหัสผ่านของ student1 ซึ่งเป็นผู้ใช้ปลายทาง)</span>
+
+<span class="cmt"># ออกจากเซสชัน กลับไปยังผู้ใช้ก่อนหน้า</span>
+<span class="prompt">$</span> exit</pre>
+    </div>
+    <ul>
+      <li>ใส่ <code class="inline">-</code> เพื่อโหลด environment variable, PATH, home directory ของผู้ใช้ปลายทางมาทั้งหมด (เทียบเท่า login ใหม่)</li>
+      <li>ถ้าไม่ใส่ <code class="inline">-</code> จะได้ shell ของผู้ใช้ใหม่ แต่ environment เดิมยังติดมาบางส่วน — ควรใช้ <code class="inline">su -</code> เสมอเพื่อไม่ให้ environment ปนกัน</li>
+      <li><b>ข้อยกเว้น:</b> ถ้าเป็น root อยู่แล้วและสลับไปผู้ใช้อื่น ไม่ต้องใส่รหัสผ่านใคร (เพราะ root มีสิทธิ์เหนือทุกบัญชี)</li>
+      <li>พิมพ์ <code class="inline">su</code> เฉยๆ (ไม่ระบุชื่อ) = พยายามสลับไปเป็น <b>root</b> โดยปริยาย</li>
+    </ul>
+    <div class="card extra">
+      <span class="tag">เพิ่มเติม</span>
+      ในสาย Cloud/DevOps ปัจจุบัน <code class="inline">su</code> ถูกใช้น้อยลงเรื่อยๆ เพราะไม่มี audit trail ที่ดี (ไม่รู้ว่าใครสลับไปทำอะไรบ้าง) ระบบ production จึงนิยมใช้ <code class="inline">sudo</code> แทน เนื่องจากมี log การใช้งานที่ตรวจสอบย้อนหลังได้
+    </div>
+
+    <h2 class="sec-title"><span class="num">03</span>ทำไมบัญชี Root ไม่ควรมีรหัสผ่าน</h2>
+    <div class="card warn">
+      <span class="tag">ความเสี่ยง</span>
+      การตั้งรหัสผ่านให้ root เปิดช่องให้ถูก brute-force เดารหัส และหากเปิด SSH เข้าถึง root จากภายนอกได้ ก็เป็นช่องโหว่ความปลอดภัยขนาดใหญ่ที่สุดจุดหนึ่งของเซิร์ฟเวอร์
+    </div>
+    <div class="card tip">
+      <span class="tag">แนวทางที่ถูกต้อง</span>
+      ล็อก/ไม่ตั้งรหัสผ่านให้ root (No password = No cracking) แล้วให้ผู้ใช้ที่ได้รับอนุญาตยกระดับสิทธิ์ผ่าน <code class="inline">sudo</code> แทน ซึ่งต้องยืนยันตัวตนด้วยรหัสผ่านของตัวเองก่อนทุกครั้ง
+    </div>
+    <div class="card extra">
+      <span class="tag">เพิ่มเติม — สิ่งที่ควรรู้เพิ่ม</span>
+      <ul>
+        <li>Cloud image มาตรฐานของ AWS/GCP/Azure (Ubuntu, Amazon Linux ฯลฯ) จะ <b>ล็อกบัญชี root ไว้ตั้งแต่ต้น</b> (<code class="inline">passwd -l root</code>) และปิดการทำ SSH login เข้า root โดยตรง (<code class="inline">PermitRootLogin no</code> ใน sshd_config)</li>
+        <li>ผู้ใช้ default เช่น <code class="inline">ubuntu</code> หรือ <code class="inline">ec2-user</code> จะถูกตั้งค่าให้ใช้ <code class="inline">sudo</code> แบบ <code class="inline">NOPASSWD</code> ไว้ล่วงหน้าแทน</li>
+      </ul>
+    </div>
+
+    <h2 class="sec-title"><span class="num">04</span>การยกระดับสิทธิ์ด้วย sudo (Superuser Do)</h2>
+    <table>
+      <tr><th></th><th>su</th><th>sudo</th></tr>
+      <tr><td>รหัสผ่านที่ใช้</td><td>รหัสผ่านของผู้ใช้ปลายทาง</td><td>รหัสผ่านของผู้ใช้ปัจจุบัน (ตัวเอง)</td></tr>
+      <tr><td>ลักษณะการทำงาน</td><td>สลับ session ทั้งหมดไปเป็นผู้ใช้อื่น</td><td>รันเฉพาะคำสั่งเดียวในนาม root แล้วกลับมาเป็นตัวเอง</td></tr>
+      <tr><td>Audit / Log</td><td>ตรวจสอบย้อนหลังยาก</td><td>บันทึกทุกคำสั่งไว้ที่ log (ตรวจสอบได้)</td></tr>
+    </table>
+
+    <div class="term">
+      <div class="bar"><span></span><span></span><span></span></div>
+      <pre><span class="cmt"># รันคำสั่งเดียวในสิทธิ์ root</span>
+<span class="prompt">$</span> sudo ps aux
+
+<span class="cmt"># เปิด interactive root shell (ทั้ง session กลายเป็น root)</span>
+<span class="prompt">$</span> sudo -i
+
+<span class="cmt"># ดูว่า user ปัจจุบันมีสิทธิ์ sudo ทำอะไรได้บ้าง</span>
+<span class="prompt">$</span> sudo -l
+
+<span class="cmt"># รันคำสั่งในนามผู้ใช้อื่น (ไม่จำเป็นต้องเป็น root)</span>
+<span class="prompt">$</span> sudo -u www-data whoami
+<span class="out">www-data</span>
+
+<span class="cmt"># ล้าง cache รหัสผ่านที่จำไว้ทันที</span>
+<span class="prompt">$</span> sudo -k</pre>
+    </div>
+
+    <div class="card extra">
+      <span class="tag">เพิ่มเติม — รายละเอียดที่ข้อสอบ/งานจริงมักถาม</span>
+      <ul>
+        <li><b>Password caching:</b> เมื่อใส่รหัสผ่านถูกครั้งแรก ระบบจะ "จำ" ไว้ชั่วคราว (ค่า default คือ 15 นาที กำหนดได้ผ่าน <code class="inline">timestamp_timeout</code>) ทำให้รัน <code class="inline">sudo</code> ซ้ำในช่วงเวลานั้นไม่ต้องใส่รหัสผ่านอีก</li>
+        <li><b>sudo -i vs sudo -s:</b> <code class="inline">sudo -i</code> จำลอง login shell เต็มรูปแบบ (โหลด environment ของ root ทั้งหมด คล้าย <code class="inline">su -</code>) ส่วน <code class="inline">sudo -s</code> เปิด shell แบบไม่ใช่ login shell (environment เดิมของผู้ใช้ปัจจุบันยังติดมา)</li>
+        <li><b>Logging:</b> ทุกคำสั่งที่รันผ่าน sudo จะถูกบันทึกไว้ที่ <code class="inline">/var/log/auth.log</code> (Debian/Ubuntu) หรือ <code class="inline">/var/log/secure</code> (RHEL/CentOS) — สำคัญมากสำหรับงาน audit และตรวจสอบเหตุการณ์ด้านความปลอดภัย</li>
+      </ul>
+    </div>
+
+    <h2 class="sec-title"><span class="num">05</span>การตั้งค่าสิทธิ์ผ่าน /etc/sudoers และ sudoers.d</h2>
+    <div class="card warn">
+      <span class="tag">กฎเหล็ก</span>
+      ห้ามแก้ไฟล์ <code class="inline">/etc/sudoers</code> ด้วย editor ทั่วไป (เช่น nano, vim ตรงๆ) ให้ใช้คำสั่ง <code class="inline">visudo</code> เท่านั้น เพราะมันจะตรวจสอบไวยากรณ์ก่อนบันทึก ป้องกันไฟล์เสียหายจนล็อกทุกคนออกจากสิทธิ์ sudo
+    </div>
+
+    <p><b>โครงสร้างไวยากรณ์:</b></p>
+    <div class="term">
+      <div class="bar"><span></span><span></span><span></span></div>
+      <pre>USER/GROUP  HOST=(RUNAS_USER:RUNAS_GROUP)  COMMANDS
+
+<span class="cmt"># ตัวอย่าง: ต้องใส่รหัสผ่านทุกครั้ง</span>
+student1 ALL=(ALL:ALL) ALL
+
+<span class="cmt"># ตัวอย่าง: ไม่ต้องใส่รหัสผ่านเลย</span>
+student2 ALL=(ALL:ALL) NOPASSWD:ALL
+
+<span class="cmt"># กลุ่มผู้ใช้ต้องขึ้นต้นด้วย %</span>
+%sudo ALL=(ALL:ALL) ALL</pre>
+    </div>
+
+    <div class="card extra">
+      <span class="tag">เพิ่มเติม — ที่สรุปเดิมยังไม่ครบ</span>
+      <ul>
+        <li><b>สิทธิ์ไฟล์:</b> /etc/sudoers ต้องมี permission <code class="inline">0440</code> (read-only) เท่านั้น — visudo จะบังคับ permission นี้ให้อัตโนมัติ</li>
+        <li><b>ชื่อกลุ่ม admin ต่างกันตามดิสโทร:</b> Debian/Ubuntu ใช้กลุ่ม <code class="inline">sudo</code> ส่วน RHEL/CentOS/Fedora ใช้กลุ่ม <code class="inline">wheel</code> — ต้องรู้ว่ากำลังทำงานบนดิสโทรไหน</li>
+        <li><b>ลำดับกฎมีผล:</b> sudoers อ่านจากบนลงล่าง และ "กฎที่แมตช์ล่าสุดชนะ" ดังนั้นกฎเฉพาะเจาะจง (specific) ควรอยู่ท้ายไฟล์ ไม่งั้นอาจถูกกฎกว้างๆ ที่อยู่ก่อนหน้าครอบทับ</li>
+        <li><b>Defaults directives:</b> บรรทัดที่ขึ้นต้นด้วย <code class="inline">Defaults</code> ควบคุมพฤติกรรม เช่น <code class="inline">Defaults env_reset</code> (ล้าง environment variable ก่อนรัน sudo เพื่อความปลอดภัย) และ <code class="inline">Defaults secure_path</code> (บังคับ PATH ที่ปลอดภัย ป้องกัน path hijacking)</li>
+      </ul>
+    </div>
+
+    <p><b>การจัดระเบียบด้วย /etc/sudoers.d/</b></p>
+    <ul>
+      <li>ในไฟล์หลักมีบรรทัด <code class="inline">#includedir /etc/sudoers.d</code> — เครื่องหมาย <code class="inline">#</code> ตรงนี้คือ "คำสั่งพิเศษ" ของ sudoers ไม่ใช่คอมเมนต์</li>
+      <li>Best practice: ไม่แก้ไฟล์หลัก แต่สร้างไฟล์แยกต่อผู้ใช้/กลุ่มไว้ใน <code class="inline">/etc/sudoers.d/</code> เช่น <code class="inline">/etc/sudoers.d/student2</code></li>
+    </ul>
+    <div class="card extra">
+      <span class="tag">เพิ่มเติม — ใช้จริงในงาน Cloud</span>
+      บน AWS EC2 instance จะพบไฟล์ <code class="inline">/etc/sudoers.d/90-cloud-init-users</code> ที่ถูกสร้างอัตโนมัติโดย cloud-init เพื่อให้ผู้ใช้ default (เช่น <code class="inline">ubuntu</code>) มีสิทธิ์ <code class="inline">NOPASSWD:ALL</code> ตั้งแต่เครื่องบูตขึ้นมาครั้งแรก — เป็นตัวอย่างการใช้ sudoers.d ในระบบจริงที่ตรงกับหลักการที่เรียนไปเป๊ะ
+    </div>
+
+  </section>
+
+  <!-- ============ FLASHCARDS TAB ============ -->
+  <section class="panel" id="flash">
+    <h2 class="sec-title"><span class="num">FC</span>ทบทวนด้วย Flashcards</h2>
+    <div class="fc-controls">
+      <span id="fc-counter">การ์ด 1 / 12</span>
+      <div>
+        <button id="fc-prev">← ก่อนหน้า</button>
+        <button id="fc-next">ถัดไป →</button>
+      </div>
+    </div>
+    <div class="flashcard" id="flashcard">
+      <span class="side-label">คำถาม</span>
+      <div id="fc-text"></div>
+    </div>
+    <div class="fc-hint">คลิกที่การ์ดเพื่อดูคำตอบ</div>
+  </section>
+
+  <!-- ============ LAB TAB ============ -->
+  <section class="panel" id="lab">
+    <h2 class="sec-title"><span class="num">LAB</span>ปฏิบัติจริงบนเครื่อง Linux (ทดลองใน VM หรือ container)</h2>
+    <p style="color:var(--text-dim);font-size:14px;">แนะนำให้ทำใน VM/container ที่ทดลองพังได้ ห้ามทำบนเซิร์ฟเวอร์ production</p>
+
+    <div class="lab-step">
+      <div class="idx">1</div>
+      <div class="body">
+        <h4>สร้างผู้ใช้ทดสอบและตรวจสอบสิทธิ์เริ่มต้น</h4>
+        <div class="term"><div class="bar"><span></span><span></span><span></span></div>
+        <pre><span class="prompt">$</span> sudo useradd -m labuser
+<span class="prompt">$</span> sudo passwd labuser
+<span class="prompt">$</span> su - labuser
+<span class="prompt">$</span> sudo whoami
+<span class="out">labuser is not in the sudoers file. This incident will be reported.</span></pre></div>
+      </div>
+    </div>
+
+    <div class="lab-step">
+      <div class="idx">2</div>
+      <div class="body">
+        <h4>เพิ่ม labuser เข้ากลุ่ม sudo/wheel</h4>
+        <div class="term"><div class="bar"><span></span><span></span><span></span></div>
+        <pre><span class="cmt"># กลับมาเป็น user เดิมก่อน แล้วเพิ่มกลุ่ม</span>
+<span class="prompt">$</span> exit
+<span class="prompt">$</span> sudo usermod -aG sudo labuser   <span class="cmt"># Debian/Ubuntu</span>
+<span class="prompt">$</span> sudo usermod -aG wheel labuser  <span class="cmt"># RHEL/CentOS</span></pre></div>
+      </div>
+    </div>
+
+    <div class="lab-step">
+      <div class="idx">3</div>
+      <div class="body">
+        <h4>ทดสอบ sudo อีกครั้ง แล้วดูสิทธิ์ด้วย sudo -l</h4>
+        <div class="term"><div class="bar"><span></span><span></span><span></span></div>
+        <pre><span class="prompt">$</span> su - labuser
+<span class="prompt">$</span> sudo whoami
+<span class="out">root</span>
+<span class="prompt">$</span> sudo -l</pre></div>
+      </div>
+    </div>
+
+    <div class="lab-step">
+      <div class="idx">4</div>
+      <div class="body">
+        <h4>สร้างไฟล์สิทธิ์เฉพาะบุคคลด้วย visudo</h4>
+        <div class="term"><div class="bar"><span></span><span></span><span></span></div>
+        <pre><span class="prompt">$</span> sudo visudo -f /etc/sudoers.d/labuser
+<span class="cmt"># พิมพ์บรรทัดนี้แล้วบันทึก:</span>
+labuser ALL=(ALL:ALL) NOPASSWD:ALL</pre></div>
+      </div>
+    </div>
+
+    <div class="lab-step">
+      <div class="idx">5</div>
+      <div class="body">
+        <h4>ยืนยันว่าไม่ต้องใส่รหัสผ่านแล้ว และล้าง cache ด้วย sudo -k</h4>
+        <div class="term"><div class="bar"><span></span><span></span><span></span></div>
+        <pre><span class="prompt">$</span> su - labuser
+<span class="prompt">$</span> sudo whoami
+<span class="out">root</span>  <span class="cmt"># ไม่ถามรหัสผ่าน</span>
+<span class="prompt">$</span> sudo -k
+<span class="prompt">$</span> sudo whoami  <span class="cmt"># ยังไม่ถาม เพราะ NOPASSWD ระบุไว้</span></pre></div>
+      </div>
+    </div>
+
+    <div class="lab-step">
+      <div class="idx">6</div>
+      <div class="body">
+        <h4>ตรวจสอบ audit log ของ sudo</h4>
+        <div class="term"><div class="bar"><span></span><span></span><span></span></div>
+        <pre><span class="prompt">$</span> sudo grep labuser /var/log/auth.log   <span class="cmt"># Debian/Ubuntu</span>
+<span class="prompt">$</span> sudo grep labuser /var/log/secure    <span class="cmt"># RHEL/CentOS</span></pre></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHEAT SHEET TAB ============ -->
+  <section class="panel" id="cheat">
+    <h2 class="sec-title"><span class="num">CS</span>Cheat Sheet — คำสั่งที่ต้องจำ</h2>
+    <div class="cheat-grid" id="cheat-grid"></div>
+  </section>
+
+  <!-- ============ QUIZ TAB ============ -->
+  <section class="panel" id="quiz">
+    <div class="quiz-score">
+      <span id="quiz-score-text">คะแนน: 0 / 10</span>
+      <button id="quiz-reset">เริ่มใหม่</button>
+    </div>
+    <div id="quiz-container"></div>
+  </section>
+
+</div>
+
+<script>
+// ---------- TAB SWITCHING ----------
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('section.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---------- FLASHCARDS ----------
+const cards = [
+  {q:"คำสั่ง su กับ sudo ต่างกันอย่างไรในเรื่องรหัสผ่านที่ต้องใช้?", a:"su ต้องใส่รหัสผ่านของผู้ใช้ปลายทาง ส่วน sudo ใช้รหัสผ่านของผู้ใช้ปัจจุบัน (ตัวเอง)"},
+  {q:"ทำไมควรใช้ su - แทน su เฉยๆ?", a:"su - จะโหลด environment, PATH และ home directory ของผู้ใช้ปลายทางมาทั้งหมด เหมือน login ใหม่ ป้องกัน environment ปนกัน"},
+  {q:"ถ้า root สลับไปเป็นผู้ใช้อื่นด้วย su ต้องใส่รหัสผ่านหรือไม่?", a:"ไม่ต้อง เพราะ root มีสิทธิ์เหนือทุกบัญชีอยู่แล้ว"},
+  {q:"ทำไมบัญชี root ไม่ควรมีรหัสผ่าน?", a:"เพื่อป้องกันการถูก brute-force เดารหัส (No password = No cracking) แล้วใช้ sudo ยกระดับสิทธิ์แทน"},
+  {q:"เครื่องมือเดียวที่ควรใช้แก้ไฟล์ /etc/sudoers คืออะไร และทำไม?", a:"visudo เพราะมันตรวจสอบไวยากรณ์ก่อนบันทึก ป้องกันไฟล์เสียหายจนทุกคนใช้ sudo ไม่ได้"},
+  {q:"ในไฟล์ sudoers การอ้างถึงกลุ่มผู้ใช้ต้องขึ้นต้นด้วยเครื่องหมายอะไร?", a:"เครื่องหมาย % เช่น %sudo หรือ %wheel"},
+  {q:"sudo -i กับ sudo -s ต่างกันอย่างไร?", a:"sudo -i เปิด login shell เต็มรูปแบบ (โหลด environment ของ root ทั้งหมด) ส่วน sudo -s เปิด shell แบบไม่ใช่ login shell (environment เดิมยังติดมา)"},
+  {q:"คำสั่งใดใช้ดูว่าผู้ใช้ปัจจุบันมีสิทธิ์ sudo ทำอะไรได้บ้าง?", a:"sudo -l"},
+  {q:"คำสั่งใดใช้ล้าง cache รหัสผ่านของ sudo ทันที?", a:"sudo -k"},
+  {q:"Debian/Ubuntu กับ RHEL/CentOS ใช้ชื่อกลุ่ม admin ต่างกันอย่างไร?", a:"Debian/Ubuntu ใช้กลุ่ม sudo ส่วน RHEL/CentOS/Fedora ใช้กลุ่ม wheel"},
+  {q:"log การใช้ sudo ถูกเก็บไว้ที่ไหน?", a:"/var/log/auth.log บน Debian/Ubuntu หรือ /var/log/secure บน RHEL/CentOS"},
+  {q:"ไฟล์ /etc/sudoers ควรมี permission เท่าใด?", a:"0440 (read-only) — visudo จะบังคับ permission นี้ให้อัตโนมัติ"}
+];
+let fcIndex = 0, fcShowingAnswer = false;
+const flashcardEl = document.getElementById('flashcard');
+const fcTextEl = document.getElementById('fc-text');
+const fcCounter = document.getElementById('fc-counter');
+
+function renderCard(){
+  const c = cards[fcIndex];
+  fcShowingAnswer = false;
+  flashcardEl.classList.remove('back');
+  flashcardEl.querySelector('.side-label').textContent = 'คำถาม';
+  fcTextEl.textContent = c.q;
+  fcCounter.textContent = `การ์ด ${fcIndex+1} / ${cards.length}`;
+}
+flashcardEl.addEventListener('click',()=>{
+  const c = cards[fcIndex];
+  fcShowingAnswer = !fcShowingAnswer;
+  if(fcShowingAnswer){
+    flashcardEl.classList.add('back');
+    flashcardEl.querySelector('.side-label').textContent = 'คำตอบ';
+    fcTextEl.textContent = c.a;
+  } else {
+    flashcardEl.classList.remove('back');
+    flashcardEl.querySelector('.side-label').textContent = 'คำถาม';
+    fcTextEl.textContent = c.q;
+  }
+});
+document.getElementById('fc-next').addEventListener('click',()=>{
+  fcIndex = (fcIndex+1) % cards.length;
+  renderCard();
+});
+document.getElementById('fc-prev').addEventListener('click',()=>{
+  fcIndex = (fcIndex-1+cards.length) % cards.length;
+  renderCard();
+});
+renderCard();
+
+// ---------- CHEAT SHEET ----------
+const cheatItems = [
+  ["su - <user>", "สลับผู้ใช้พร้อมโหลด environment ใหม่ทั้งหมด"],
+  ["su <user>", "สลับผู้ใช้ แต่ environment เดิมบางส่วนยังติดมา"],
+  ["sudo <command>", "รันคำสั่งเดียวในสิทธิ์ root ด้วยรหัสผ่านตัวเอง"],
+  ["sudo -i", "เปิด interactive root shell แบบ login shell เต็มรูปแบบ"],
+  ["sudo -s", "เปิด root shell แบบไม่ใช่ login shell (environment เดิมติดมา)"],
+  ["sudo -l", "แสดงสิทธิ์ sudo ทั้งหมดของผู้ใช้ปัจจุบัน"],
+  ["sudo -u <user> <cmd>", "รันคำสั่งในนามผู้ใช้อื่น (ไม่จำเป็นต้องเป็น root)"],
+  ["sudo -k", "ล้าง cache รหัสผ่านที่จำไว้ทันที"],
+  ["visudo", "แก้ไฟล์ /etc/sudoers อย่างปลอดภัย (ตรวจสอบ syntax ก่อนบันทึก)"],
+  ["visudo -f /etc/sudoers.d/<name>", "สร้าง/แก้ไฟล์สิทธิ์เฉพาะบุคคลในไดเรกทอรี sudoers.d"],
+  ["USER ALL=(ALL:ALL) ALL", "ให้สิทธิ์ sudo ทั้งหมด ต้องใส่รหัสผ่าน"],
+  ["USER ALL=(ALL:ALL) NOPASSWD:ALL", "ให้สิทธิ์ sudo ทั้งหมด ไม่ต้องใส่รหัสผ่าน"],
+  ["%groupname ...", "กำหนดสิทธิ์ให้ทั้งกลุ่ม ต้องขึ้นต้นด้วย %"],
+  ["#includedir /etc/sudoers.d", "บรรทัดพิเศษใน sudoers หลัก ที่รวมไฟล์ทั้งหมดใน sudoers.d เข้ามา"],
+];
+const grid = document.getElementById('cheat-grid');
+cheatItems.forEach(([cmd,desc])=>{
+  const row = document.createElement('div');
+  row.className = 'cheat-row';
+  row.innerHTML = `<div class="cmd">${cmd}</div><div class="desc">${desc}</div>`;
+  grid.appendChild(row);
+});
+
+// ---------- QUIZ ----------
+const quizData = [
+  {
+    q:"ข้อใดอธิบายความแตกต่างระหว่าง su กับ sudo ได้ถูกต้องที่สุด?",
+    options:["su ใช้รหัสผ่านของผู้ใช้ปัจจุบัน, sudo ใช้รหัสผ่านผู้ใช้ปลายทาง","su ใช้รหัสผ่านของผู้ใช้ปลายทาง, sudo ใช้รหัสผ่านของผู้ใช้ปัจจุบัน","ทั้งสองคำสั่งใช้รหัสผ่าน root เสมอ","su และ sudo ไม่ต้องใส่รหัสผ่านเลย"],
+    correct:1,
+    explain:"su ต้องรู้รหัสผ่านของบัญชีที่จะสลับไป ส่วน sudo ใช้ยืนยันตัวตนด้วยรหัสผ่านของผู้ใช้ปัจจุบันเอง แล้วตรวจสิทธิ์จาก /etc/sudoers"
+  },
+  {
+    q:"เหตุใดจึงไม่ควรตั้งรหัสผ่านให้บัญชี root บนเซิร์ฟเวอร์ production?",
+    options:["เพราะ root ไม่สามารถมีรหัสผ่านได้ตามข้อจำกัดของ Linux","เพราะลดความเสี่ยงจากการถูก brute-force และเปิดช่องโจมตีจากภายนอก","เพราะจะทำให้ su ใช้งานไม่ได้","เพราะ sudo จะไม่ทำงานถ้า root มีรหัสผ่าน"],
+    correct:1,
+    explain:"การไม่ตั้ง/ล็อกรหัสผ่าน root คือ 'No password = No cracking' ตัดโอกาสการสุ่มเดารหัส แล้วบังคับให้ยกระดับสิทธิ์ผ่าน sudo ที่มี audit log แทน"
+  },
+  {
+    q:"เครื่องมือใดที่ควรใช้แก้ไขไฟล์ /etc/sudoers เท่านั้น?",
+    options:["nano","vim ตรงๆ","visudo","gedit"],
+    correct:2,
+    explain:"visudo ตรวจสอบไวยากรณ์ก่อนบันทึกเสมอ ป้องกันไฟล์ syntax ผิดจนล็อกทุกคนออกจากสิทธิ์ sudo"
+  },
+  {
+    q:"ในไฟล์ sudoers บรรทัดใดถูกต้องสำหรับให้สิทธิ์กลุ่ม 'devops' แบบเต็ม ไม่ต้องใส่รหัสผ่าน?",
+    options:["devops ALL=(ALL:ALL) NOPASSWD:ALL","%devops ALL=(ALL:ALL) NOPASSWD:ALL","group:devops ALL=(ALL:ALL) ALL","#devops ALL=(ALL:ALL) NOPASSWD:ALL"],
+    correct:1,
+    explain:"กลุ่มผู้ใช้ใน sudoers ต้องขึ้นต้นด้วยเครื่องหมาย % เสมอ เช่น %devops"
+  },
+  {
+    q:"คำสั่งใดใช้ตรวจสอบว่าผู้ใช้ปัจจุบันมีสิทธิ์ sudo ทำอะไรได้บ้าง?",
+    options:["sudo -k","sudo -l","sudo -i","sudo -u"],
+    correct:1,
+    explain:"sudo -l (list) แสดงรายการสิทธิ์ sudo ทั้งหมดที่ผู้ใช้ปัจจุบันได้รับอนุญาต"
+  },
+  {
+    q:"ความแตกต่างหลักระหว่าง sudo -i และ sudo -s คืออะไร?",
+    options:["ไม่มีความแตกต่าง ใช้แทนกันได้เสมอ","sudo -i โหลด environment ของ root แบบ login shell เต็มรูปแบบ, sudo -s ไม่ใช่ login shell","sudo -s ต้องใส่รหัสผ่านสองครั้ง","sudo -i ใช้กับกลุ่มเท่านั้น"],
+    correct:1,
+    explain:"sudo -i จำลอง login ใหม่ของ root เต็มรูปแบบ (คล้าย su -) ส่วน sudo -s เปิด shell โดยที่ environment เดิมของผู้ใช้ปัจจุบันยังติดมา"
+  },
+  {
+    q:"บน Ubuntu/Debian คำสั่ง sudo ที่ผู้ใช้รันจะถูกบันทึก log ไว้ที่ไฟล์ใด?",
+    options:["/var/log/messages","/var/log/auth.log","/var/log/secure","/var/log/sudoers.log"],
+    correct:1,
+    explain:"Debian/Ubuntu บันทึกกิจกรรม authentication รวมถึง sudo ไว้ที่ /var/log/auth.log ส่วน RHEL/CentOS ใช้ /var/log/secure"
+  },
+  {
+    q:"เครื่องหมาย # หน้าบรรทัด #includedir /etc/sudoers.d ในไฟล์ sudoers มีความหมายว่าอย่างไร?",
+    options:["เป็นคอมเมนต์ ไม่มีผลใดๆ","เป็นคำสั่งพิเศษของ sudoers ที่บอกให้รวมไฟล์ในไดเรกทอรีนั้นเข้ามา","เป็น syntax error","ใช้ปิดการทำงานของ sudoers.d ทั้งหมด"],
+    correct:1,
+    explain:"แม้จะขึ้นต้นด้วย # เหมือนคอมเมนต์ทั่วไป แต่ในบริบทนี้ #includedir คือ directive พิเศษที่สั่งให้ sudoers โหลดไฟล์ทั้งหมดจาก /etc/sudoers.d/ เข้ามาด้วย"
+  },
+  {
+    q:"เหตุใดจึงควรวางไฟล์สิทธิ์ผู้ใช้ใหม่ไว้ใน /etc/sudoers.d/ แทนการแก้ไฟล์ /etc/sudoers โดยตรง?",
+    options:["เพราะ /etc/sudoers ไม่สามารถแก้ไขได้อีกต่อไป","เพราะแยกจัดการเป็นสัดส่วน ลดความเสี่ยงต่อไฟล์หลัก และดูแลง่ายขึ้นในทีม","เพราะ sudoers.d ทำงานเร็วกว่า","เพราะ visudo ใช้กับ sudoers.d เท่านั้น"],
+    correct:1,
+    explain:"การแยกไฟล์ต่อผู้ใช้/กลุ่มใน sudoers.d ช่วยให้จัดการสิทธิ์เป็นสัดส่วน ตรวจสอบและ rollback ง่าย โดยไม่กระทบไฟล์หลักที่คนทั้งระบบใช้ร่วมกัน"
+  },
+  {
+    q:"ไฟล์ /etc/sudoers ควรมีสิทธิ์ (permission) เท่าใด?",
+    options:["0777","0644","0440","0600"],
+    correct:2,
+    explain:"0440 คือ read-only สำหรับ owner และ group เท่านั้น ซึ่ง visudo จะบังคับใช้ค่านี้โดยอัตโนมัติเพื่อป้องกันการแก้ไขโดยไม่ได้ตั้งใจหรือโดยผู้ไม่มีสิทธิ์"
+  }
+];
+
+let quizScore = 0;
+let answered = new Array(quizData.length).fill(false);
+
+function renderQuiz(){
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+  quizData.forEach((item, qi)=>{
+    const block = document.createElement('div');
+    block.className = 'q-block';
+    block.innerHTML = `<div class="q-title">${qi+1}. ${item.q}</div>`;
+    const optWrap = document.createElement('div');
+    item.options.forEach((opt, oi)=>{
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.textContent = opt;
+      b.addEventListener('click',()=>{
+        if(answered[qi]) return;
+        answered[qi] = true;
+        const allOpts = optWrap.querySelectorAll('.opt');
+        allOpts.forEach(o=>o.disabled=true);
+        if(oi === item.correct){
+          b.classList.add('correct');
+          quizScore++;
+        } else {
+          b.classList.add('wrong');
+          allOpts[item.correct].classList.add('correct');
+        }
+        block.querySelector('.explain').classList.add('show');
+        updateScore();
+      });
+      optWrap.appendChild(b);
+    });
+    block.appendChild(optWrap);
+    const ex = document.createElement('div');
+    ex.className = 'explain';
+    ex.textContent = item.explain;
+    block.appendChild(ex);
+    container.appendChild(block);
+  });
+  updateScore();
+}
+function updateScore(){
+  document.getElementById('quiz-score-text').textContent = `คะแนน: ${quizScore} / ${quizData.length}`;
+}
+document.getElementById('quiz-reset').addEventListener('click',()=>{
+  quizScore = 0;
+  answered = new Array(quizData.length).fill(false);
+  renderQuiz();
+});
+renderQuiz();
+</script>
+</body>
+</html>

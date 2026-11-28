@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><title>Linux Foundation 15 – Streams</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0d1117;--card:#161b22;--bd:#30363d;--tx:#e6edf3;--mut:#8b949e;--ac:#58a6ff;--ok:#3fb950;--er:#f85149;--wr:#d29922;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f6f8fa;--card:#fff;--bd:#d0d7de;--tx:#1f2328;--mut:#59636e;--ac:#0969da;--ok:#1a7f37;--er:#cf222e;--wr:#9a6700}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.7 "Sarabun","Noto Sans Thai",system-ui,sans-serif}
+header{padding:28px 20px 8px;max-width:920px;margin:auto}h1{margin:0;font-size:1.7rem}h1 span{color:var(--ac)}.sub{color:var(--mut)}
+nav{display:flex;gap:6px;flex-wrap:wrap;max-width:920px;margin:12px auto;padding:0 20px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+nav button{background:var(--card);color:var(--tx);border:1px solid var(--bd);padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit}
+nav button.on{border-color:var(--ac);color:var(--ac)}
+main{max-width:920px;margin:auto;padding:0 20px 60px}section{display:none;animation:in .35s}section.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px 18px;margin:14px 0}
+h2{margin:26px 0 6px;font-size:1.25rem;border-left:4px solid var(--ac);padding-left:10px}h3{margin:6px 0;font-size:1.05rem}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}code{background:rgba(110,118,129,.25);padding:1px 6px;border-radius:5px;font-size:.9em}
+pre{background:#010409;color:#e6edf3;padding:12px 14px;border-radius:8px;overflow-x:auto;margin:8px 0;font-size:.88rem;line-height:1.5}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.93rem}th,td{border:1px solid var(--bd);padding:7px 10px;text-align:left}th{background:rgba(88,166,255,.12)}
+.tag{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:99px;margin-right:6px;font-weight:600}
+.fix{border-left:4px solid var(--wr)}.fix .tag{background:var(--wr);color:#000}.add .tag{background:var(--ok);color:#000}.add{border-left:4px solid var(--ok)}
+.warn{border-left:4px solid var(--er)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}select,input[type=text]{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font:inherit;font-family:ui-monospace,monospace}
+.btn{background:var(--ac);color:#fff;border:0;padding:8px 16px;border-radius:8px;cursor:pointer;font:inherit}.btn.g{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}.node{padding:8px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);font-family:ui-monospace,monospace;font-size:.85rem}
+.pkt{color:var(--ok)}.pke{color:var(--er)}.arr{color:var(--mut)}
+.fc{perspective:900px;height:150px;cursor:pointer;margin:10px 0}.fci{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}.fc.f .fci{transform:rotateY(180deg)}
+.fcf,.fcb{position:absolute;inset:0;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;border-radius:12px;border:1px solid var(--bd);background:var(--card)}.fcb{transform:rotateY(180deg);border-color:var(--ac)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;cursor:pointer;font:inherit}.opt.ok{border-color:var(--ok);background:rgba(63,185,80,.15)}.opt.no{border-color:var(--er);background:rgba(248,81,73,.15)}
+.bar{height:8px;background:var(--bd);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .4s}
+.chk label{display:block;padding:6px 0;cursor:pointer}.chk input:checked+span{text-decoration:line-through;color:var(--mut)}
+</style></head><body>
+<header><h1>Linux Foundation <span>15</span> – Streams</h1><div class="sub">Standard I/O · Redirection · Pipe · /dev/null · mknod — ฉบับเตรียมเป็น Cloud Engineer</div></header>
+<nav id="nav"></nav>
+<main>
+
+<section id="t0" class="on">
+<h2>1. สตรีมมาตรฐาน 3 ตัว</h2>
+<div class="card">ใน Linux "ทุกอย่างคือไฟล์" โปรเซสแต่ละตัวเปิด File Descriptor (FD) 3 ตัวมาให้โดยอัตโนมัติ เป็นตัวเลขที่ kernel ใช้อ้างถึงไฟล์ที่เปิดอยู่
+<div class="tbl"><table><tr><th>FD</th><th>ชื่อ</th><th>เริ่มต้น</th><th>หน้าที่</th></tr>
+<tr><td>0</td><td>STDIN</td><td>Keyboard</td><td>รับข้อมูลเข้า</td></tr>
+<tr><td>1</td><td>STDOUT</td><td>Terminal (/dev/pts/N)</td><td>ผลลัพธ์ปกติ</td></tr>
+<tr><td>2</td><td>STDERR</td><td>Terminal (/dev/pts/N)</td><td>ข้อความผิดพลาด/diagnostic แยกจาก STDOUT เพื่อจัดการต่างกันได้</td></tr></table></div>
+<pre>tty                 # ชื่อ terminal ปัจจุบัน เช่น /dev/pts/1
+ls -l /proc/$$/fd   # FD ของ shell ตัวเอง (0,1,2 ชี้ไป /dev/pts/1)</pre></div>
+<div class="card fix"><span class="tag">แก้ไข</span>ต้นฉบับบอกว่ามีไฟล์อ้างอิงใน <code>/dev/fd/</code> — จริงๆ <code>/dev/fd</code> เป็น symlink ไป <code>/proc/self/fd</code> และ "self" คือโปรเซสที่รันคำสั่งนั้น ดังนั้น <code>ls -al /dev/fd/</code> จะโชว์ FD ของ <code>ls</code> เอง (มี FD 3 เพิ่มสำหรับเปิดอ่านไดเรกทอรี) ไม่ใช่ของ shell ใช้ <code>/proc/$$/fd</code> หรือ <code>/proc/&lt;PID&gt;/fd</code> เมื่อต้องดูโปรเซสอื่น (เครื่องมือ debug จริง: <code>lsof -p PID</code>)</div>
+
+<h2>2. Redirection</h2>
+<div class="card">
+<div class="tbl"><table><tr><th>ตัวดำเนินการ</th><th>ความหมาย</th></tr>
+<tr><td><code>&gt; f</code> / <code>1&gt; f</code></td><td>STDOUT → ไฟล์ (<b>เขียนทับ</b>/truncate)</td></tr>
+<tr><td><code>&gt;&gt; f</code></td><td>STDOUT → ต่อท้ายไฟล์ (append)</td></tr>
+<tr><td><code>2&gt; f</code> / <code>2&gt;&gt; f</code></td><td>STDERR → ไฟล์ (ทับ / ต่อท้าย)</td></tr>
+<tr><td><code>&lt; f</code></td><td>STDIN ← ไฟล์</td></tr>
+<tr><td><code>2&gt;&amp;1</code></td><td>ให้ FD 2 ชี้ไปที่เดียวกับ FD 1 <i>ณ ขณะนั้น</i></td></tr>
+<tr><td><code>&amp;&gt; f</code></td><td>(bash) ย่อของ <code>&gt; f 2&gt;&amp;1</code></td></tr>
+<tr><td><code>&gt; /dev/null</code></td><td>ทิ้งข้อมูล</td></tr></table></div>
+<pre>cat noexist.txt 2&gt; errorfile            # เฉพาะ error
+cat file.txt 1&gt; catfile 2&gt; errorfile    # แยกคนละไฟล์
+cat file.txt &gt; capture.txt 2&gt;&amp;1        # รวมไฟล์เดียว
+cat noexist.txt 2&gt; /dev/null           # ทิ้ง error</pre></div>
+<div class="card warn"><span class="tag" style="background:var(--er);color:#fff">สำคัญ</span><b>ลำดับมีผล!</b> Shell อ่าน redirection จากซ้ายไปขวา<br>
+<code>cmd &gt; f 2&gt;&amp;1</code> ✔ STDOUT ไป f แล้ว STDERR ตามไปที่ f<br>
+<code>cmd 2&gt;&amp;1 &gt; f</code> ✘ STDERR ชี้ไป terminal (ที่ STDOUT ชี้อยู่ตอนนั้น) แล้วค่อยย้าย STDOUT ไป f — error ยังขึ้นจอ</div>
+
+<h3>ลองเอง: Stream Playground</h3>
+<div class="card"><div class="row"><select id="pg"></select><button class="btn" onclick="runPg()">▶ Run</button></div>
+<pre id="pgc"></pre><div class="flow" id="pgf"></div><div id="pgn" class="sub"></div></div>
+
+<h2>3. เช็กที่มาของ STDIN ในสคริปต์</h2>
+<div class="card"><pre>#!/bin/bash
+if [ -t 0 ]; then echo "stdin: keyboard (terminal)"
+else echo "stdin: pipe or file"; fi</pre>
+<code>./s.sh</code> → keyboard · <code>./s.sh &lt; file</code> / <code>echo x | ./s.sh</code> → pipe/file<br>
+<code>-t FD</code> ทดสอบว่า FD นั้นต่อกับ terminal ไหม — ใช้ <code>[ -t 1 ]</code> เช็ก STDOUT เพื่อตัดสินใจใส่สี (ls ทำแบบนี้) หรือ <code>[ -t 2 ]</code> สำหรับ STDERR</div>
+
+<h2>4. กรณีศึกษา: /dev/null พัง</h2>
+<div class="card">ถ้า root เผลอ <code>mv tmpfile /dev/null</code> มันจะถูกแทนด้วย regular file ธรรมดา ผลคือ <code>2&gt;/dev/null</code> เริ่มสะสมข้อมูลจนดิสก์เต็ม และ service ที่พึ่ง /dev/null มีพฤติกรรมแปลก
+<pre>file /dev/null                 # ปกติ: character special; พัง: ASCII text
+rm /dev/null
+mknod -m 0666 /dev/null c 1 3
+ls -l /dev/null                # crw-rw-rw- 1 root root 1, 3</pre>
+<code>-m 0666</code> สิทธิ์ทุกคนอ่าน/เขียน · <code>c</code> character device · <code>1 3</code> = major (driver "mem") / minor (null)<br>ทางเลือก: <code>udevadm trigger --name-match=null</code> (ระบบที่ใช้ udev; ใช้ได้ถ้า udev/devtmpfs ทำงาน) หรือ reboot ซึ่ง devtmpfs/udev จะสร้างใหม่</div>
+<div class="card fix"><span class="tag">แก้ไข</span><b>Character device "ทางเดียว" — ไม่ถูก</b> character device คือเข้าถึงแบบสตรีมตามลำดับ ไม่ผ่าน block buffer/ไม่ seek แบบสุ่ม แต่หลายตัวเป็นสองทาง เช่น <code>/dev/null</code> เขียนได้ (ทิ้ง) และอ่านได้ (ได้ EOF ทันที), <code>/dev/tty*</code> อ่าน+เขียน ต้นฉบับที่ว่า /dev/null "อ่านค่ากลับไม่ได้" ถูกในแง่ไม่มีข้อมูลเก็บ แต่ <code>cat /dev/null</code> ไม่ error แค่ไม่มีเอาต์พุต<br>ตัวเลือก option ของ udevadm ที่ถูกคือ <code>--name-match</code> (ในต้นฉบับพิมพ์ <code>--sysname-match</code> ซึ่งเป็นอีก option หนึ่ง ใช้ชื่อ sysfs) — ตรวจ <code>man udevadm</code> บนเครื่องจริง</div>
+<div class="tbl card"><table><tr><th>ชนิด mknod</th><th>ความหมาย</th><th>ตัวอย่าง</th></tr>
+<tr><td>c (u)</td><td>Character special</td><td>/dev/null, /dev/tty, /dev/random</td></tr>
+<tr><td>b</td><td>Block special (อ่านเขียนเป็นบล็อก)</td><td>/dev/sda, /dev/nvme0n1</td></tr>
+<tr><td>p</td><td>FIFO / named pipe (เข้าก่อนออกก่อน; ไม่ต้องใส่ major/minor)</td><td>mkfifo p</td></tr></table></div>
+<div class="tbl card"><table><tr><th>อุปกรณ์</th><th>Major,Minor</th><th>พฤติกรรม</th></tr>
+<tr><td>/dev/null</td><td>1,3</td><td>ทิ้งเมื่อเขียน, EOF เมื่ออ่าน</td></tr>
+<tr><td>/dev/zero</td><td>1,5</td><td>อ่านได้ byte 0x00 ไม่จำกัด</td></tr>
+<tr><td>/dev/random</td><td>1,8</td><td>ข้อมูลสุ่มจาก kernel CSPRNG</td></tr>
+<tr><td>/dev/urandom</td><td>1,9</td><td>สุ่ม ไม่ block (Linux สมัยใหม่ ต่างจาก random น้อยมาก)</td></tr></table></div>
+
+<h2>5. หัวข้อเสริม (ขาดจากต้นฉบับ แต่จำเป็นในงานจริง)</h2>
+<div class="card add"><span class="tag">เพิ่ม</span><h3>Pipe และ tee</h3>
+<pre>cmd1 | cmd2          # STDOUT ของ cmd1 → STDIN ของ cmd2 (STDERR ไม่ไปด้วย)
+cmd1 2&gt;&amp;1 | cmd2     # ส่งทั้งสอง (bash: cmd1 |&amp; cmd2)
+make 2&gt;&amp;1 | tee build.log   # ดูบนจอและเก็บไฟล์พร้อมกัน
+echo "x" | sudo tee /etc/f &gt;/dev/null   # แก้ปัญหา: sudo echo x &gt; f ไม่ได้ผล</pre>
+เหตุผล: redirection <code>&gt;</code> ถูกทำโดย shell ของคุณ (ไม่ใช่ root) ก่อนรัน sudo จึงเขียนไฟล์ที่ได้สิทธิ์ไม่ได้ — ใช้ <code>tee</code> ที่รันด้วย sudo แทน</div>
+<div class="card add"><span class="tag">เพิ่ม</span><h3>STDIN: &lt;, Here-doc, Here-string</h3>
+<pre>wc -l &lt; file
+cat &lt;&lt;'EOF' &gt; conf.txt     # here-doc ('EOF' ใส่ quote = ไม่ expand ตัวแปร)
+host=$HOME
+EOF
+grep root &lt;&lt;&lt; "$LINE"      # here-string</pre></div>
+<div class="card add"><span class="tag">เพิ่ม</span><h3>Safety & ใช้งานใน production</h3>
+<pre>set -o noclobber           # กัน &gt; เขียนทับไฟล์เดิม (บังคับด้วย &gt;| )
+: &gt; app.log                # เคลียร์ไฟล์โดยไม่ลบ (truncate)
+cron: 0 2 * * * /opt/job.sh &gt;&gt;/var/log/job.log 2&gt;&amp;1
+exec 2&gt;&gt;err.log             # redirect STDERR ทั้ง script
+cmd 3&gt; extra.txt           # เปิด FD เพิ่ม (3-9) เอง
+ls /proc/$$/fd; lsof -p PID    # ตรวจ FD ที่เปิด
+ulimit -n                  # ขีดจำกัด FD ต่อโปรเซส (เจอ "Too many open files")</pre>
+Container/Cloud: Docker/Kubernetes เก็บ log จาก STDOUT/STDERR ของโปรเซสหลัก (<code>docker logs</code>, <code>kubectl logs</code>) — แอปที่ดีจึงเขียน log ลง STDOUT/STDERR ไม่ใช่ไฟล์ และ systemd service ส่ง STDOUT/STDERR เข้า journald (<code>journalctl -u svc</code>)</div>
+<div class="card add"><span class="tag">เพิ่ม</span><h3>Exit status & pipeline</h3>
+<code>$?</code> = exit code คำสั่งล่าสุด (0 = สำเร็จ) · ในไปป์ไลน์ ค่าเริ่มต้นเป็นของคำสั่งสุดท้ายเท่านั้น ใช้ <code>set -o pipefail</code> ใน script เพื่อให้พังเมื่อขั้นใดขั้นหนึ่งล้มเหลว (<code>${PIPESTATUS[@]}</code> ดูทุกขั้น)</div>
+</section>
+
+<section id="t1"><h2>Flashcards (คลิกเพื่อพลิก)</h2><div class="row"><span id="fcn" class="sub"></span><button class="btn g" onclick="fcMove(-1)">◀</button><button class="btn g" onclick="fcMove(1)">▶</button><button class="btn g" onclick="fcShuf()">สลับลำดับ</button></div><div class="fc" id="fc" onclick="this.classList.toggle('f')"><div class="fci"><div class="fcf" id="fq"></div><div class="fcb" id="fa"></div></div></div></section>
+
+<section id="t2"><h2>Lab: ลงมือทำใน VM (ห้ามทำบนเครื่อง production)</h2>
+<div class="card chk" id="lab"></div>
+<div class="card"><h3>Troubleshooting Scenarios</h3>
+<b>1.</b> Cron job ไม่มี log แต่ไม่ error → ไม่ได้ redirect เอาต์พุต ตรวจ mail ของ user (<code>/var/mail</code>) และเติม <code>&gt;&gt;log 2&gt;&amp;1</code><br>
+<b>2.</b> ดิสก์เต็มทั้งที่ใช้ 2&gt;/dev/null → ตรวจ <code>file /dev/null; ls -l /dev/null</code><br>
+<b>3.</b> <code>sudo echo x &gt; /etc/f</code> Permission denied → ใช้ <code>| sudo tee</code><br>
+<b>4.</b> ลบ log แล้วพื้นที่ไม่คืน → โปรเซสยังเปิด FD อยู่ ดู <code>lsof +L1</code> แล้ว restart/truncate</div></section>
+
+<section id="t3"><h2>Cheat Sheet</h2>
+<div class="card"><pre>FD:   0=stdin  1=stdout  2=stderr
+&gt;  ทับ      &gt;&gt;  ต่อท้าย     &lt;  อ่านเข้า
+2&gt; err.txt        &gt; all.txt 2&gt;&amp;1       &amp;&gt; all.txt
+2&gt;/dev/null (ทิ้ง error)   ลำดับ: &gt; f 2&gt;&amp;1  (ไม่ใช่ 2&gt;&amp;1 &gt; f)
+cmd | tee f        cmd |&amp; cmd2        &lt;&lt;EOF   &lt;&lt;&lt; "str"
+[ -t 0 ] stdin คือ terminal?
+mknod -m 0666 /dev/null c 1 3     (null 1,3 · zero 1,5 · random 1,8 · urandom 1,9)
+c=char  b=block  p=FIFO
+ls -l /proc/$$/fd  | lsof -p PID | ulimit -n | set -o noclobber | set -o pipefail</pre></div></section>
+
+<section id="t4"><h2>Quiz</h2><div class="bar"><i id="qb"></i></div><div id="qz"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const tabs=["สรุปเนื้อหา","Flashcards","Lab","Cheat Sheet","Quiz"];
+tabs.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>show(i);b.id='b'+i;$('nav').appendChild(b)});
+function show(i){tabs.forEach((_,j)=>{$('t'+j).classList.toggle('on',i==j);$('b'+j).classList.toggle('on',i==j)});window.scrollTo(0,0)}show(0);
+// playground
+const P=[
+["ls /etc/hostname /nonexist",[["ok","hostname"],["er","err"]],"STDOUT และ STDERR ต่างขึ้นจอ"],
+["ls /etc/hostname /nonexist 2> err.txt",[["ok","terminal"],["er","err.txt"]],"error ลงไฟล์ ผลปกติขึ้นจอ"],
+["ls /etc/hostname /nonexist > out.txt",[["ok","out.txt"],["er","terminal"]],"error ยังขึ้นจอ เพราะไม่ได้ redirect FD 2"],
+["ls /etc/hostname /nonexist > all.txt 2>&1",[["ok","all.txt"],["er","all.txt"]],"ทั้งสองลงไฟล์เดียว (ลำดับถูกต้อง)"],
+["ls /etc/hostname /nonexist 2>&1 > all.txt",[["ok","all.txt"],["er","terminal"]],"ลำดับผิด: 2 ตาม 1 ไปที่จอก่อน แล้ว 1 ค่อยย้ายไปไฟล์"],
+["ls /etc/hostname /nonexist 2> /dev/null",[["ok","terminal"],["er","/dev/null (ทิ้ง)"]],"เก็บเฉพาะผลปกติ"],
+["ls /etc/hostname /nonexist 2>&1 | grep -c .",[["ok","pipe→grep"],["er","pipe→grep"]],"2>&1 ก่อน pipe ส่งทั้งสองเข้า grep"]];
+P.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p[0];$('pg').appendChild(o)});
+function runPg(){const p=P[$('pg').value];$('pgc').textContent='$ '+p[0];
+$('pgf').innerHTML=p[1].map(([k,d],i)=>`<span class="node">${i?'FD2 stderr':'FD1 stdout'}</span><span class="arr ${k=='ok'?'pkt':'pke'}">━━▶</span><span class="node" style="border-color:var(--${k})">${d}</span>`).join('<span style="width:100%"></span>');$('pgn').textContent=p[2]}
+$('pg').onchange=runPg;runPg();
+// flashcards
+let F=[["FD ของ stdin / stdout / stderr?","0 / 1 / 2"],["> กับ >> ต่างกันอย่างไร?","> เขียนทับ (truncate), >> ต่อท้าย"],["2>&1 หมายถึง?","ให้ FD 2 ชี้ไปที่ปลายทางเดียวกับ FD 1 ณ ขณะนั้น"],["ทำไม 2>&1 > f ถึงผิด?","อ่านซ้ายไปขวา: FD2 ตาม FD1 ไปจอ แล้ว FD1 ค่อยย้ายไปไฟล์"],["[ -t 0 ] ทดสอบอะไร?","FD 0 ต่ออยู่กับ terminal (keyboard) หรือไม่"],["สร้าง /dev/null ใหม่?","rm /dev/null; mknod -m 0666 /dev/null c 1 3"],["Major,Minor ของ null / zero / random?","1,3 / 1,5 / 1,8"],["ชนิด c, b, p ของ mknod?","Character, Block, FIFO (named pipe)"],["ทำไม sudo echo x > f ล้มเหลว?","redirect ทำโดย shell ที่ไม่ใช่ root → ใช้ echo x | sudo tee f"],["ดู FD ที่โปรเซสเปิด?","ls -l /proc/PID/fd หรือ lsof -p PID"]],fi=0;
+function fcR(){$('fc').classList.remove('f');$('fq').textContent=F[fi][0];$('fa').textContent=F[fi][1];$('fcn').textContent=(fi+1)+'/'+F.length}
+function fcMove(d){fi=(fi+d+F.length)%F.length;fcR()}function fcShuf(){F.sort(()=>Math.random()-.5);fi=0;fcR()}fcR();
+// lab
+["เปิด VM; รัน tty และ ls -l /proc/$$/fd บันทึกว่า 0,1,2 ชี้ไปไหน","cat noexist.txt 2> err.txt แล้ว cat err.txt; ทำซ้ำด้วย 2>> แล้วดูผล","ls /etc/hostname /nonexist > all.txt 2>&1 เทียบกับ 2>&1 > all2.txt","เขียน script เช็ก [ -t 0 ] และรัน 3 แบบ: ตรงๆ, < file, echo | ./s.sh","ใน VM: cp /dev/null /tmp/n; ls -l /dev/null และ ls -l /tmp/n เปรียบเทียบชนิดไฟล์ (c vs -)","mknod /tmp/mynull c 1 3 (ด้วย root) แล้ว echo hi > /tmp/mynull ว่าทำงานเหมือน /dev/null","mkfifo /tmp/p; ที่ terminal 1: cat /tmp/p, terminal 2: echo hi > /tmp/p","sudo echo x > /root/t (ล้ม) เทียบกับ echo x | sudo tee /root/t","set -o noclobber; echo a > f; echo b > f (error) ; echo b >| f","เขียน cron-style: ./job.sh >> job.log 2>&1 และตรวจด้วย tail -f"].forEach((t,i)=>{$('lab').insertAdjacentHTML('beforeend',`<label><input type=checkbox> <span>${i+1}. ${t}</span></label>`)});
+// quiz
+const Q=[["Standard Error มี FD เท่าไร?",["0","1","2","3"],2,"STDERR = 2"],
+["คำสั่งใดเก็บเฉพาะ error ลงไฟล์?",["cmd > f","cmd 2> f","cmd < f","cmd | f"],1,"2> redirect เฉพาะ FD 2"],
+["cmd > f ถ้า f มีข้อมูลเดิมอยู่?",["ต่อท้าย","เขียนทับ","error","ถามก่อน"],1,"ใช้ >> เพื่อต่อท้าย (หรือ noclobber กันทับ)"],
+["ข้อใดรวม stdout+stderr ลงไฟล์เดียวถูกต้อง?",["cmd 2>&1 > f","cmd > f 2>&1","cmd 2> f 1","cmd >& 2 f"],1,"ลำดับ: ย้าย FD1 ก่อน แล้วค่อยให้ FD2 ตาม"],
+["[ -t 0 ] เป็นจริงเมื่อ?",["stdin เป็นไฟล์","stdin เป็น pipe","stdin เป็น terminal","stdout เป็น terminal"],2,"-t เช็ก FD เป็น terminal; เลข 0 = stdin"],
+["/dev/null พังเพราะถูก mv ทับ ต้องทำอย่างไร?",["chmod 666","rm แล้ว mknod -m 0666 /dev/null c 1 3","touch /dev/null","mkfifo /dev/null"],1,"ต้องสร้าง character device 1,3 ใหม่"],
+["อ่านจาก /dev/null ได้อะไร?",["error","byte 0 ไม่จบ","EOF ทันที","ข้อมูลสุ่ม"],2,"/dev/zero คือ byte 0; /dev/null คือ EOF"],
+["mknod type ใดคือ named pipe?",["c","b","p","s"],2,"p = FIFO (หรือใช้ mkfifo)"],
+["sudo echo x > /etc/f ล้มเหลวเพราะ?",["echo ไม่มี sudo","shell เดิมเป็นผู้ทำ redirect ไม่ใช่ root","/etc อ่านอย่างเดียว","pipe หาย"],1,"แก้ด้วย echo x | sudo tee /etc/f"],
+["Kubernetes/Docker เก็บ log จากที่ใด?",["/var/log เท่านั้น","STDOUT/STDERR ของโปรเซสหลัก","STDIN","/dev/null"],1,"docker logs / kubectl logs อ่านจาก stdout/stderr"]];
+let qi=0,sc=0;function qR(){$('qb').style.width=(qi/Q.length*100)+'%';if(qi>=Q.length){$('qz').innerHTML=`<div class="card"><h3>คะแนน ${sc}/${Q.length}</h3>${sc>=8?'พร้อมแล้ว ไปบทต่อไปได้':'ย้อนอ่านข้อที่พลาด แล้วลองใหม่'}<br><br><button class="btn" onclick="qi=0;sc=0;qR()">ทำใหม่</button></div>`;return}
+const q=Q[qi];$('qz').innerHTML=`<div class="card"><b>ข้อ ${qi+1}.</b> ${q[0]}${q[1].map((o,i)=>`<button class="opt" onclick="qA(${i},this)">${o}</button>`).join('')}<div id="ex" class="sub"></div></div>`}
+function qA(i,el){const q=Q[qi],bs=document.querySelectorAll('.opt');bs.forEach((b,j)=>{b.disabled=true;if(j==q[2])b.classList.add('ok')});if(i==q[2])sc++;else el.classList.add('no');$('ex').innerHTML=q[3]+'<br><button class="btn" onclick="qi++;qR()">ต่อไป ▶</button>'}qR();
+</script></body></html>
