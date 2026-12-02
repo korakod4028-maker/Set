@@ -1,0 +1,512 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>สนามไฟฟ้า | สรุปสอบกลางภาค 261102</title><style>
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg: #0d0f1a;
+    --surface: #141828;
+    --surface2: #1c2235;
+    --border: #2a3050;
+    --accent: #6c63ff;
+    --accent2: #00d4aa;
+    --accent3: #ff6b6b;
+    --accent4: #ffd93d;
+    --text: #e8eaf6;
+    --text-dim: #8892b0;
+    --text-muted: #4a5580;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'Sarabun', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0d0f1a 0%, #1a1040 50%, #0d1a2a 100%);
+    padding: 60px 24px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero::before {
+    content: '∀ ∃ ∩ ∪ ~ → ↔ ∈ ⊂ ∅';
+    position: absolute;
+    top: 16px; left: 0; right: 0;
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--text-muted);
+    letter-spacing: 8px;
+    opacity: 0.6;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(108,99,255,0.15);
+    border: 1px solid rgba(108,99,255,0.4);
+    color: #a89fff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-size: clamp(28px, 6vw, 52px);
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 12px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    color: var(--text-dim);
+    font-size: 17px;
+    max-width: 520px;
+    margin: 0 auto 32px;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .stat {
+    text-align: center;
+  }
+  .stat-num {
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--accent2);
+  }
+  .stat-label { font-size: 13px; color: var(--text-dim); }
+
+  /* NAV */
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    white-space: nowrap;
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { background: var(--surface2); color: var(--text); }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* CONTENT */
+  .content {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+  }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title .icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .icon-purple { background: rgba(108,99,255,0.2); }
+  .icon-teal { background: rgba(0,212,170,0.15); }
+  .icon-red { background: rgba(255,107,107,0.15); }
+  .icon-yellow { background: rgba(255,217,61,0.15); }
+
+  /* DEFINITION BOX */
+  .def-box {
+    background: rgba(108,99,255,0.08);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin: 14px 0;
+  }
+  .def-box .def-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .example-box {
+    background: rgba(0,212,170,0.06);
+    border-left: 3px solid var(--accent2);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin: 14px 0;
+  }
+  .example-box .ex-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .warn-box {
+    background: rgba(255,107,107,0.07);
+    border-left: 3px solid var(--accent3);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin: 14px 0;
+  }
+  .warn-box .warn-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent3);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .tip-box {
+    background: rgba(255,217,61,0.06);
+    border-left: 3px solid var(--accent4);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin: 14px 0;
+  }
+  .tip-box .tip-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent4);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  /* MATH */
+  .math {
+    font-family: var(--mono);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 14px;
+    color: var(--accent2);
+  }
+  .math-block {
+    font-family: var(--mono);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin: 12px 0;
+    font-size: 15px;
+    color: #c9d1f5;
+    overflow-x: auto;
+    line-height: 2;
+  }
+  .math-latex {
+    font-family: var(--sans);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin: 12px 0;
+    font-size: 15px;
+    color: #c9d1f5;
+    overflow-x: auto;
+    line-height: 2;
+  }
+
+  /* TABLE */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 15px;
+  }
+  th {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--accent);
+    font-family: var(--mono);
+  }
+  td {
+    border: 1px solid var(--border);
+    padding: 9px 14px;
+    text-align: center;
+    font-family: var(--mono);
+  }
+  tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+  td.true-val { color: var(--accent2); font-weight: 600; }
+  td.false-val { color: var(--accent3); font-weight: 600; }
+
+  /* VENN DIAGRAM */
+  .venn-container {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  svg text { font-family: var(--sans); }
+
+  /* GRID */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .mini-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .mini-card h4 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 8px;
+    font-family: var(--mono);
+  }
+
+  /* QUIZ */
+  .quiz-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .quiz-question {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .option-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(108,99,255,0.1);
+  }
+  .option-btn.correct {
+    background: rgba(0,212,170,0.15);
+    border-color: var(--accent2);
+    color: var(--accent2);
+  }
+  .option-btn.wrong {
+    background: rgba(255,107,107,0.1);
+    border-color: var(--accent3);
+    color: var(--accent3);
+  }
+  .feedback {
+    margin-top: 12px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct-fb {
+    background: rgba(0,212,170,0.1);
+    border: 1px solid rgba(0,212,170,0.3);
+    color: var(--accent2);
+  }
+  .feedback.wrong-fb {
+    background: rgba(255,107,107,0.08);
+    border: 1px solid rgba(255,107,107,0.3);
+    color: var(--accent3);
+  }
+  .quiz-num { font-size: 12px; color: var(--text-muted); font-family: var(--mono); margin-bottom: 8px; }
+  .reset-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 12px;
+    display: none;
+  }
+  .reset-btn.show { display: inline-block; }
+
+  /* SECTION HEADING */
+  .section-heading {
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  .section-heading span { color: var(--accent); }
+
+  .sub-heading {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 24px 0 12px;
+    color: var(--accent2);
+  }
+
+  p { margin-bottom: 10px; }
+  ul, ol { padding-left: 22px; margin-bottom: 10px; }
+  li { margin-bottom: 4px; }
+
+  /* PROGRESS */
+  .progress-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .prog-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+  .prog-dot.done { background: var(--accent2); }
+
+  /* SUMMARY BOX */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .summary-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .summary-item .sym {
+    font-family: var(--mono);
+    font-size: 22px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .summary-item .sym-name {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .summary-item .sym-desc { font-size: 13px; color: var(--text-dim); }
+
+.hero::before{content:'E = F/q₀ · kq/r² · ∫dq · F = qE'}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+svg.fig{width:100%;max-width:520px;height:auto;display:block;margin:12px auto;background:var(--surface2);border:1px solid var(--border);border-radius:10px}
+svg.fig text{fill:#c9d1f5;font-family:var(--sans);font-size:13px}
+</style></head><body><div class="hero"><div class="badge">261102 · ฟิสิกส์ · สอบกลางภาค</div><h1>บทที่ 1 <span>สนามไฟฟ้า</span></h1><p>สรุปจากสไลด์ ครบสูตร นิยามตัวแปร และโจทย์ฝึก</p><div class="hero-stats"><div class="stat"><div class="stat-num">5</div><div class="stat-label">หัวข้อ</div></div><div class="stat"><div class="stat-num">8</div><div class="stat-label">โจทย์ฝึก</div></div></div></div><div class="nav-tabs"><button class="tab-btn active" data-sec="s1">1. คูลอมบ์</button><button class="tab-btn" data-sec="s2">2. สนามไฟฟ้า</button><button class="tab-btn" data-sec="s3">3. ประจุต่อเนื่อง</button><button class="tab-btn" data-sec="s4">4. อนุภาคในสนาม</button><button class="tab-btn" data-sec="s5">5. เส้นสนามไฟฟ้า</button><button class="tab-btn" data-sec="quiz">🎯 ฝึกทำโจทย์</button></div><div class="content"><div class="section active" id="s1"><div class="section-heading"><span>1</span> · ประจุไฟฟ้าและกฎของคูลอมบ์</div><div class="card"><div class="card-title"><span class="icon icon-purple">⚡</span>สมบัติของประจุ</div><p>ประจุต่างชนิด <b>ดูดกัน</b> ชนิดเดียวกัน <b>ผลักกัน</b> และประจุรวมของระบบโดดเดี่ยวมีสมบัติ <b>อนุรักษ์</b> (ประจุไม่หายไป แค่ย้ายที่)</p><div class="def-box"><div class="def-label">ตัวนำ vs ฉนวน</div>ตัวนำ: อิเล็กตรอนอิสระเคลื่อนที่ได้อิสระ · ฉนวน: อิเล็กตรอนอิสระเคลื่อนที่ไม่ได้</div></div><div class="card"><div class="card-title"><span class="icon icon-teal">🧲</span>กฎของคูลอมบ์</div><div class="math-block">F₁₂ = kₑ · q₁q₂ / r² · r̂₁₂</div><p>F₁₂ = แรงที่ q₁ กระทำต่อ q₂ (นิวตัน, N) · q = ประจุ (คูลอมบ์, C) · r = ระยะห่างระหว่างประจุ (เมตร, m) · r̂₁₂ = เวกเตอร์หนึ่งหน่วยชี้จาก q₁ ไป q₂ · kₑ = 8.988×10⁹ N·m²/C²</p><div class="warn-box"><div class="warn-label">ระวัง</div>แรงเป็น <b>เวกเตอร์</b> ต้องมีทิศ: ประจุชนิดเดียวกัน F ชี้ออกจากกัน ต่างชนิดชี้เข้าหากัน ขนาดแปรผกผันกับ r² (ระยะห่างเป็น 2 เท่า แรงเหลือ ¼)</div><div class="def-box"><div class="def-label">ค่าคงที่และข้อควรจำ</div>kₑ = 1/(4πε₀) · ε₀ = 8.8542×10⁻¹² C²/N·m² · ประจุพื้นฐาน e = 1.6×10⁻¹⁹ C (1 C ≈ 6.24×10¹⁸ ตัวของ e)<br>F₁₂ = −F₂₁ (กฎข้อ 3 ของนิวตัน: แรงคู่กิริยา-ปฏิกิริยา ขนาดเท่ากัน ทิศตรงข้าม) · ผลคูณ q₁q₂ เป็นบวก = ผลัก, เป็นลบ = ดึงดูด (เครื่องหมายบอกทิศสัมพัทธ์)</div><div class="tip-box"><div class="tip-label">การชาร์จด้วยการเหนี่ยวนำ</div>นำวัตถุมีประจุเข้าใกล้ตัวนำเป็นกลาง (ไม่สัมผัส) → ประจุอิสระในตัวนำแยกตัว → ต่อสายดิน → ตัดสายดินก่อน แล้วค่อยเอาวัตถุออก → ตัวนำได้ประจุ<b>ชนิดตรงข้าม</b>กับวัตถุที่นำมาใกล้</div></div><div class="card"><div class="card-title"><span class="icon icon-yellow">➕</span>กลุ่มประจุ — หลักการซ้อนทับ</div><div class="math-block">F₁ = F₂₁ + F₃₁ + F₄₁ + …  (บวกแบบเวกเตอร์)</div><div class="tip-box"><div class="tip-label">วิธีทำโจทย์</div>1) วาดแรงจากแต่ละประจุ 2) แตกเป็นองค์ประกอบ x, y ด้วย cosθ, sinθ 3) รวมแต่ละแกนแยกกัน 4) ค่อยหาขนาด √(Fx²+Fy²) และทิศ</div></div><div class="card"><div class="card-title"><span class="icon icon-yellow">🎯</span>ตัวอย่าง: ตำแหน่งที่แรงสุทธิบน q₃ เป็นศูนย์</div><p>q₂ = 6.00 µC อยู่ที่ x = 0 และ q₁ = 15.00 µC อยู่ที่ x = 2.00 m (บวกทั้งคู่) จะวาง q₃ ที่ x ใดแรงสุทธิจึงเป็นศูนย์? ประจุชนิดเดียวกันผลักกัน แรงสองตัวสวนทิศกันได้เฉพาะ<b>ระหว่าง</b>ประจุสองตัว จึงให้ r₂₃ = x และ r₁₃ = 2.00 − x</p><div class="math-block">F₁₃ = F₂₃ → kₑq₁q₃/(2−x)² = kₑq₂q₃/x²<br>q₁/(2−x)² = q₂/x²  (kₑ และ q₃ ตัดกัน)<br>x/(2−x) = √(q₂/q₁) = √0.40 = 0.632<br><b>x ≈ 0.775 m</b> จากตำแหน่งของ q₂</div><div class="tip-box"><div class="tip-label">ข้อสังเกต</div>คำตอบไม่ขึ้นกับค่า q₃ และไม่ขึ้นกับหน่วยของ q₁, q₂ ตราบใดที่ใช้หน่วยเดียวกัน (ใช้แค่อัตราส่วน) · ตำแหน่งจะเข้าใกล้ประจุที่<b>เล็กกว่า</b>เสมอ</div></div><div class="card"><div class="card-title"><span class="icon icon-red">⚖️</span>ตัวอย่าง: ลูกบอลประจุแขวนเชือก</div><p>ลูกบอลเล็กสองลูก มวลลูกละ m = 3.00×10⁻² kg ประจุเท่ากัน แขวนด้วยเชือกเบายาว l = 0.150 m แล้วผลักกันจนเชือกทำมุม θ = 5.00° กับแนวดิ่ง จงหาประจุ q</p><div class="math-block">แนวดิ่ง: T cosθ = mg · แนวนอน: T sinθ = Fₑ<br>→ Fₑ = mg tanθ = (0.294)(0.0875) ≈ 0.0257 N<br>ระยะห่างระหว่างลูก r = 2l sinθ = 2(0.150)(sin 5°) ≈ 0.0261 m<br>Fₑ = kₑq²/r² → q = r√(Fₑ/kₑ)<br><b>q ≈ 4.42×10⁻⁸ C</b> (≈ 44 nC)</div><div class="tip-box"><div class="tip-label">หลักคิด</div>วาด free-body diagram ของลูกเดียว: มี mg (ลง), Fₑ (แนวนอน), T (ตามเชือก) แล้วแตกแรงตามแกน ได้ 2 สมการ ตัด T ออกก็เหลือ Fₑ = mg tanθ</div></div></div><div class="section" id="s2"><div class="section-heading"><span>2</span> · สนามไฟฟ้า (Electric Field)</div><div class="card"><div class="card-title"><span class="icon icon-purple">🌐</span>นิยามและประจุจุด</div><div class="def-box"><div class="def-label">นิยาม</div>สนามไฟฟ้า ณ จุดใดๆ = แรงไฟฟ้าที่กระทำต่อ<b>ประจุทดสอบบวก q₀</b> ที่วางจุดนั้น หารด้วยขนาด q₀</div><div class="math-block">E = Fₑ / q₀ = kₑ · q / r² · r̂</div><p>E = สนามไฟฟ้า (N/C) · q = ประจุแหล่งกำเนิด (C) · r = ระยะจากประจุไปจุด P (m) · r̂ ชี้จากประจุแหล่งกำเนิดไปยัง P</p><div class="tip-box"><div class="tip-label">ทิศของสนาม</div>พุ่ง<b>ออก</b>จากประจุบวก และพุ่ง<b>เข้า</b>ประจุลบ (นึกภาพว่ามีประจุทดสอบบวกถูกผลัก/ดูด)</div></div><div class="card"><div class="card-title"><span class="icon icon-teal">📐</span>กลุ่มประจุจุด (ซ้อนทับ)</div><svg class="fig" viewBox="0 0 520 210"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#ffd93d"/></marker></defs>
+<circle cx="70" cy="150" r="14" fill="#ff6b6b"/><text x="64" y="155">+</text><text x="55" y="185">q₁</text>
+<circle cx="440" cy="150" r="14" fill="#6c63ff"/><text x="436" y="155">−</text><text x="431" y="185">q₂</text>
+<circle cx="260" cy="60" r="5" fill="#00d4aa"/><text x="270" y="55">P</text>
+<line x1="75" y1="138" x2="255" y2="64" stroke="#555" stroke-dasharray="4"/><line x1="435" y1="138" x2="265" y2="64" stroke="#555" stroke-dasharray="4"/>
+<line x1="260" y1="60" x2="345" y2="25" stroke="#ff6b6b" stroke-width="2.5" marker-end="url(#ar)"/><text x="350" y="25">E₁ (พุ่งออกจาก +)</text>
+<line x1="260" y1="60" x2="185" y2="95" stroke="#ffd93d" stroke-width="2.5" marker-end="url(#ar)"/><text x="60" y="105">E₂ (พุ่งเข้า −)</text>
+<text x="150" y="85">r₁</text><text x="350" y="100">r₂</text></svg><div class="math-block">E = kₑ Σᵢ (qᵢ / rᵢ²) r̂ᵢ</div><div class="math-block">E_P = E₁ + E₂<br>Eₓ = kₑ(q₁/r₁² · cosθ₁ + q₂/r₂² · cosθ₂)  ,  E_y = kₑ(q₁/r₁² · sinθ₁ − q₂/r₂² · sinθ₂)</div><div class="example-box"><div class="ex-label">ต่อยอดเป็นแรง</div>ถ้าวางประจุ q₃ ที่ P: <b>F₃ = q₃E_P</b> — หา E ก่อนแล้วคูณ q ทีเดียว สะดวกกว่าหาแรงทีละคู่</div><div class="warn-box"><div class="warn-label">จุดพลาดบ่อย</div>เครื่องหมายของ q ใช้บอก<b>ทิศ</b> ตอนบวกเวกเตอร์ อย่าใส่เครื่องหมายลบลงในขนาด r² หรือสลับ cos กับ sin</div><div class="tip-box"><div class="tip-label">กรณีสมมาตร</div>ถ้า q₁ = q₂ และตำแหน่งสมมาตร (θ₁ = θ₂) องค์ประกอบสนามแกนหนึ่งหักล้างกัน เหลือ E = 2kₑq cosθ / r² เท่านั้น · สมมติประจุทดสอบ q₀ <b>เล็กมาก</b> จนสนามของมันไม่รบกวนสนามที่ต้องการวัด</div></div></div><div class="section" id="s3"><div class="section-heading"><span>3</span> · สนามจากประจุกระจายต่อเนื่อง</div><div class="card"><div class="card-title"><span class="icon icon-purple">∫</span>หลักคิดทั่วไป</div><div class="math-block">E = kₑ ∫ dq / r² · r̂</div><p>แบ่งประจุเป็นชิ้นเล็ก dq แต่ละชิ้นเป็นประจุจุด แล้ว<b>อินทิเกรต</b>ทั้งหมด เลือกตัวแปรอินทิเกรตให้เหลือตัวเดียว</p><div class="grid-2"><div class="mini-card"><h4>เส้น</h4>λ = Q/l<br>dq = λ dx</div><div class="mini-card"><h4>พื้นผิว</h4>σ = Q/A<br>dq = σ dA</div><div class="mini-card"><h4>ปริมาตร</h4>ρ = Q/V<br>dq = ρ dV</div></div><div class="tip-box"><div class="tip-label">ทริก</div>ถ้าโจทย์สมมาตร องค์ประกอบด้านข้างจะหักล้างกัน เหลือแค่แนวแกน — ลดงานอินทิเกรตเหลือแกนเดียว</div></div><div class="card"><div class="card-title"><span class="icon icon-teal">📏</span>แท่งประจุ (ที่จุด P บนแนวแกน)</div><svg class="fig" viewBox="0 0 520 150"><rect x="150" y="62" width="250" height="14" fill="#ff6b6b" opacity=".8"/><text x="235" y="55">แท่งประจุ +Q ยาว l</text>
+<circle cx="80" cy="69" r="5" fill="#00d4aa"/><text x="70" y="55">P</text><line x1="85" y1="100" x2="150" y2="100" stroke="#ffd93d" stroke-width="2"/><text x="100" y="120">a</text>
+<line x1="150" y1="100" x2="400" y2="100" stroke="#8892b0" stroke-dasharray="4"/><text x="260" y="120">l</text>
+<line x1="150" y1="130" x2="150" y2="85" stroke="#555"/><text x="190" y="140">แบ่งเป็นชิ้นเล็ก dq = λ dx ที่ระยะ x จาก P</text></svg><div class="math-block">dE = kₑ dq / x² = kₑ λ dx / x²<br>E = kₑλ ∫ₐ^(l+a) dx/x² = kₑλ [−1/x]ₐ^(l+a) = kₑλ(1/a − 1/(l+a))<br><b>E = kₑQ / [ a(l+a) ]</b></div><p>a = ระยะจาก P ถึงปลายใกล้ของแท่ง (m) · l = ความยาวแท่ง (m) · Q = ประจุรวม (C) · แรงบน +q: F = qE</p></div><div class="card"><div class="card-title"><span class="icon icon-yellow">⭕</span>วงแหวนประจุ (ที่จุด P บนแกน)</div><svg class="fig" viewBox="0 0 520 190"><ellipse cx="200" cy="95" rx="26" ry="70" fill="none" stroke="#6c63ff" stroke-width="3"/><text x="150" y="25">วงแหวนรัศมี a</text>
+<line x1="200" y1="95" x2="440" y2="95" stroke="#8892b0" stroke-dasharray="4"/><circle cx="440" cy="95" r="5" fill="#00d4aa"/><text x="445" y="90">P</text><text x="310" y="115">x</text>
+<line x1="200" y1="25" x2="440" y2="95" stroke="#555" stroke-dasharray="3"/><text x="300" y="50">r = √(a²+x²)</text>
+<line x1="440" y1="95" x2="500" y2="95" stroke="#ffd93d" stroke-width="2.5" marker-end="url(#ar)"/><text x="450" y="135">E (แนวแกนเท่านั้น)</text>
+<line x1="200" y1="25" x2="290" y2="25" stroke="#555" stroke-width="0"/><text x="230" y="170">องค์ประกอบแนวตั้งฉากแกนหักล้างกันหมด (สมมาตร)</text></svg><div class="math-block">dEₓ = kₑ dq/r² · cosθ ,  cosθ = x/√(a²+x²)<br>Eₓ = kₑx/(a²+x²)^(3/2) ∫dq<br><b>Eₓ = kₑ x Q / (a²+x²)^(3/2)</b></div><div class="example-box"><div class="ex-label">เช็กค่าสุดโต่ง</div>x = 0 (กลางวงแหวน) → E = 0 · x ≫ a → E ≈ kₑQ/x² (เหมือนประจุจุด) · x ≪ a → E ≈ kₑQx/a³ (แปรผันตรงกับ x)</div></div><div class="card"><div class="card-title"><span class="icon icon-red">💿</span>จานประจุ (รัศมี R)</div><div class="math-block">dq = σ dA = σ(2πr dr)  ,  ให้ u = r² + x² → du = 2r dr<br>Eₓ = kₑx σ ∫₀ᴿ 2πr dr/(r²+x²)^(3/2)<br><b>Eₓ = 2πkₑσ [ 1 − x / √(R²+x²) ]</b></div><div class="tip-box"><div class="tip-label">ถ้า R → ∞</div>ค่าในวงเล็บ → 1 ดังนั้น E → 2πkₑσ = σ/(2ε₀) <b>ไม่ขึ้นกับ x</b> (แผ่นระนาบอนันต์ สนามคงที่) · ใช้ kₑ = 1/(4πε₀) · ถ้าจุด P อยู่ใกล้จานมาก (x ≪ R) ก็ได้ผลเท่ากัน · dA = 2πr dr มาจาก A = πr² → dA/dr = 2πr</div></div></div><div class="section" id="s4"><div class="section-heading"><span>4</span> · อนุภาคประจุในสนามไฟฟ้า</div><div class="card"><div class="card-title"><span class="icon icon-purple">🚀</span>แรงและความเร่ง</div><div class="math-block">Fₑ = qE  ,  a = qE/m</div><p>สนามเอกรูป (สม่ำเสมอ) → แรงคงที่ → ความเร่งคงที่ ใช้สมการการเคลื่อนที่ที่ a คงที่ได้เลย (v = v₀ + at, s = v₀t + ½at²)</p><div class="warn-box"><div class="warn-label">ทิศ</div>ประจุ<b>บวก</b> เร่งไปทางเดียวกับ E · ประจุ<b>ลบ</b> (เช่นอิเล็กตรอน) เร่งสวนทิศ E</div><div class="tip-box"><div class="tip-label">สรุปสูตรสอบ</div>F = qE · E = kₑq/r² · แท่ง kₑQ/[a(l+a)] · วงแหวน kₑxQ/(a²+x²)^(3/2) · จาน 2πkₑσ[1−x/√(R²+x²)]</div></div><div class="card"><div class="card-title"><span class="icon icon-teal">🏁</span>ตัวอย่าง: ปล่อยประจุบวกจากหยุดนิ่ง</div><p>ปล่อยประจุ +q มวล m จากจุด A ในสนามเอกรูป E เคลื่อนที่ไปจุด B ห่างกัน d จงหาอัตราเร็วที่ B</p><div class="math-block">วิธีจลนศาสตร์: a = qE/m → v² = v₀² + 2ad = 2(qE/m)d<br>วิธีงาน-พลังงาน: Fₑd = ΔK = ½mv²<br><b>v = √(2qEd/m)</b>  (ได้ผลเดียวกันทั้งสองวิธี)</div></div><div class="card"><div class="card-title"><span class="icon icon-red">🔬</span>ตัวอย่าง: อิเล็กตรอนวิ่งตัดสนาม</div><p>อิเล็กตรอนเข้าแนวนอนด้วย vᵢ = 3.00×10⁶ m/s ผ่านบริเวณสนาม E = 200 N/C (ทิศตั้งฉากกับการเคลื่อนที่) ยาว l = 0.100 m จงหาการเบี่ยงเบนแนวดิ่ง</p><div class="math-block">a_y = −eE/mₑ = −(1.6×10⁻¹⁹)(200)/(9.11×10⁻³¹) = <b>−3.51×10¹³ m/s²</b><br>แนวนอนไม่มีแรง → v คงที่: t = l/vₓ = 0.100/(3.00×10⁶) = <b>3.33×10⁻⁸ s</b><br>y = ½a_y t² = ½(−3.51×10¹³)(3.33×10⁻⁸)² ≈ <b>−0.0195 m = −1.95 cm</b></div><div class="tip-box"><div class="tip-label">หลักคิด</div>เหมือนการเคลื่อนที่แบบโพรเจกไทล์: แยกแกน x (ความเร็วคงที่) กับแกน y (ความเร่งคงที่) แล้วใช้เวลา t เป็นตัวเชื่อม · เครื่องหมายลบ = เบี่ยงลง</div></div></div><div class="section" id="s5"><div class="section-heading"><span>5</span> · เส้นสนามไฟฟ้า (Electric Field Lines)</div><div class="card"><div class="card-title"><span class="icon icon-purple">〰️</span>กฎการวาดเส้นสนาม</div><p>เส้นสนามเป็นเครื่องมือ<b>มองเห็นภาพ</b>ของสนามไฟฟ้า</p><svg class="fig" viewBox="0 0 520 200"><path d="M163 100 L350 100" stroke="#ffd93d" stroke-width="2" fill="none" marker-end="url(#ar)"/><path d="M160 90 Q260 35 360 90" stroke="#ffd93d" stroke-width="2" fill="none"/><path d="M160 110 Q260 165 360 110" stroke="#ffd93d" stroke-width="2" fill="none"/><path d="M155 80 Q260 5 365 80" stroke="#ffd93d" stroke-width="2" fill="none"/><path d="M155 120 Q260 195 365 120" stroke="#ffd93d" stroke-width="2" fill="none"/><circle cx="150" cy="100" r="13" fill="#ff6b6b"/><text x="145" y="105">+</text><circle cx="370" cy="100" r="13" fill="#6c63ff"/><text x="366" y="105">−</text></svg><div class="def-box"><div class="def-label">5 กฎ</div>1) เส้นพุ่ง<b>ออก</b>จากประจุบวก (หรือมาจากระยะอนันต์) และพุ่ง<b>เข้า</b>ประจุลบ (หรือไปอนันต์)<br>2) จำนวนเส้นที่ออก/เข้าแปรผันตามขนาดของประจุ<br>3) <b>ความหนาแน่นของเส้น</b> ณ บริเวณใด แปรผันตามขนาด E ตรงนั้น (เส้นถี่ = สนามแรง)<br>4) เส้นสัมผัสกับทิศของ E ณ จุดนั้น<br>5) เส้นสนามสองเส้น<b>ไม่ตัดกัน</b></div><div class="warn-box"><div class="warn-label">เหตุผลของกฎข้อ 5</div>ถ้าตัดกัน ณ จุดตัดจะมีสนามสองทิศพร้อมกัน ซึ่งเป็นไปไม่ได้ เพราะสนาม ณ จุดหนึ่งมีทิศเดียว</div></div></div><div class="section" id="quiz"><div class="section-heading"><span>🎯</span> ฝึกทำโจทย์ (8 ข้อ)</div><p style="color:var(--text-dim);margin-bottom:20px">โจทย์เล่าเป็นสถานการณ์ เลือกคำตอบแล้วดูเฉลยแบบแตกตัวแปร</p><div id="qc"></div></div></div><script>
+const Q=[
+{q:"ในห้องทดลอง นักศึกษาวางประจุ +2.0 µC ที่ x = 0 และประจุ −2.0 µC ที่ x = 0.40 m บนแกนเดียวกัน แล้วต้องการวัดสนามไฟฟ้าที่จุดกึ่งกลางระหว่างสองประจุ สนามที่ได้มีขนาดและทิศใด",o:["0 N/C","9.0×10⁵ N/C ทิศ +x","9.0×10⁵ N/C ทิศ −x","4.5×10⁵ N/C ทิศ +x"],a:1,e:"r = 0.20 m จากแต่ละประจุ\nE จาก +2 µC พุ่งออกจากประจุ → ทิศ +x · E จาก −2 µC พุ่งเข้าประจุ → ทิศ +x (ไปทางประจุลบ) สองสนามทิศเดียวกัน จึงบวกกัน\nE = 2·kₑq/r² = 2(8.988×10⁹)(2.0×10⁻⁶)/(0.20)² ≈ 9.0×10⁵ N/C ทิศ +x\nกับดัก: ประจุเท่ากันแต่ต่างชนิดที่กึ่งกลาง ไม่หักล้างกัน (จะหักล้างก็ต่อเมื่อชนิดเดียวกัน)"},
+{q:"ในหลอดภาพเก่า อิเล็กตรอนเคลื่อนเข้าสู่บริเวณที่มีสนามไฟฟ้าเอกรูป 1.0×10³ N/C ความเร่งของอิเล็กตรอนเป็นเท่าใด (e = 1.6×10⁻¹⁹ C, mₑ = 9.11×10⁻³¹ kg)",o:["1.8×10¹⁴ m/s² ทิศเดียวกับ E","1.8×10¹⁴ m/s² ทิศตรงข้าม E","1.8×10¹¹ m/s² ทิศตรงข้าม E","0 เพราะสนามเอกรูป"],a:1,e:"a = qE/m = (1.6×10⁻¹⁹)(1.0×10³)/(9.11×10⁻³¹) ≈ 1.8×10¹⁴ m/s²\nอิเล็กตรอนเป็นประจุลบ แรงจึงสวนทิศ E\nสนามเอกรูปแปลว่า E คงที่ ไม่ได้แปลว่าไม่มีแรง"},
+{q:"ช่างไฟทำวงแหวนลวดรัศมี a = 0.30 m ให้มีประจุ +5.0 nC กระจายสม่ำเสมอ แล้ววัดสนามที่จุดบนแกนห่างจากกึ่งกลางวง x = 0.40 m สนามมีค่าประมาณเท่าใด",o:["45 N/C","1.4×10² N/C","3.6×10² N/C","0"],a:1,e:"Eₓ = kₑxQ/(a²+x²)^(3/2)\na²+x² = 0.09+0.16 = 0.25 → ^(3/2) = 0.125\nEₓ = (8.988×10⁹)(0.40)(5.0×10⁻⁹)/0.125 ≈ 1.4×10² N/C ทิศพุ่งออกตามแกน"},
+{q:"แท่งพลาสติกยาว l = 0.50 m มีประจุ +4.0 nC กระจายสม่ำเสมอ วางตามแนวแกน x นักวิจัยวัดสนามที่จุด P ห่างจากปลายใกล้ของแท่ง a = 0.10 m ค่าเท่าใด",o:["3.6×10² N/C","6.0×10² N/C","3.6×10³ N/C","7.2×10² N/C"],a:1,e:"E = kₑQ/[a(l+a)] = (8.988×10⁹)(4.0×10⁻⁹)/[0.10 × 0.60] = 35.95/0.060 ≈ 6.0×10² N/C ทิศพุ่งออกจากแท่ง (ไปทางไกลแท่ง)\nกับดัก: ใช้ l+a = 0.60 ไม่ใช่ l = 0.50"},
+{q:"วิศวกรออกแบบแผ่นจานโลหะบางขนาดใหญ่มากที่มีประจุความหนาแน่น σ สม่ำเสมอ และถามว่าถ้าเลื่อนจุดวัดให้ห่างจากแผ่นมากขึ้นแต่ยังใกล้กว่าขนาดแผ่นมาก สนามจะเปลี่ยนอย่างไร",o:["ลดลงตาม 1/x²","ลดลงตาม 1/x","เกือบคงที่ ≈ 2πkₑσ","เพิ่มขึ้น"],a:2,e:"จากสูตรจาน E = 2πkₑσ[1 − x/√(R²+x²)] เมื่อ x ≪ R ค่าในวงเล็บ → 1\nE → 2πkₑσ = σ/(2ε₀) คงที่ ไม่ขึ้นกับระยะ (ต่างจากประจุจุดที่ลดตาม 1/x²)"},
+{q:"ในงานติดตั้ง ช่างวางประจุ +6.0 µC ที่ x = 0 และประจุ +15 µC ที่ x = 2.00 m บนแท่งฉนวน แล้วต้องหาจุดบนแท่งที่ประจุทดสอบวางแล้วแรงสุทธิเป็นศูนย์ จุดนั้นอยู่ที่ x ประมาณเท่าใด",o:["0.775 m","1.00 m","1.23 m","0.40 m"],a:0,e:"ประจุบวกทั้งคู่ จุดแรงเป็นศูนย์อยู่ระหว่างประจุ: r₂₃ = x, r₁₃ = 2 − x<br>q₁/(2−x)² = q₂/x² → x/(2−x) = √(6/15) = 0.632<br>x = 2(0.632)/1.632 ≈ 0.775 m (ใกล้ประจุที่เล็กกว่า)<br>กับดัก: จุดกึ่งกลาง 1.00 m ไม่ใช่คำตอบ เพราะประจุสองตัวขนาดไม่เท่ากัน"},
+{q:"ลูกบอลเล็กสองลูกมวลลูกละ 3.00×10⁻² kg แขวนด้วยเชือกเบายาว 0.150 m ลูกบอลผลักกันจนเชือกทำมุม 5.00° กับแนวดิ่งในสภาพสมดุล ประจุของลูกบอลแต่ละลูกเท่าใด (g = 9.8 m/s²)",o:["4.4×10⁻⁸ C","8.8×10⁻⁸ C","4.4×10⁻⁶ C","2.2×10⁻⁸ C"],a:0,e:"Fₑ = mg tanθ = (0.294)(0.0875) ≈ 0.0257 N<br>r = 2l sinθ = 2(0.150)(sin 5°) ≈ 0.0261 m (ระยะระหว่างลูกบอล ไม่ใช่ l)<br>q = r√(Fₑ/kₑ) = 0.0261 × √(0.0257/8.988×10⁹) ≈ 4.4×10⁻⁸ C"},
+{q:"นักศึกษาศึกษาอิเล็กตรอนที่เข้าแนวนอนด้วย 3.00×10⁶ m/s ผ่านบริเวณที่มีสนามไฟฟ้าแนวดิ่ง E = 200 N/C ยาว 0.100 m อิเล็กตรอนจะเบี่ยงในแนวดิ่งเท่าใด",o:["1.95 cm","0.39 cm","3.9 cm","0 cm"],a:0,e:"a = eE/m = 3.51×10¹³ m/s² (ทิศตรงข้าม E)<br>t = l/vₓ = 0.100/(3.00×10⁶) = 3.33×10⁻⁸ s<br>y = ½at² = ½(3.51×10¹³)(3.33×10⁻⁸)² ≈ 1.95×10⁻² m = 1.95 cm"}
+],done=[];
+document.addEventListener('DOMContentLoaded',()=>{
+ document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+  document.getElementById(b.dataset.sec).classList.add('active');b.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}));
+ const c=document.getElementById('qc');
+ Q.forEach((q,i)=>{const d=document.createElement('div');d.className='quiz-card';d.id='qc'+i;
+  d.innerHTML='<div class="quiz-num">ข้อ '+(i+1)+' / '+Q.length+'</div><div class="quiz-question">'+q.q+'</div><div class="quiz-options">'+q.o.map((t,j)=>'<button class="option-btn" data-j="'+j+'">'+String.fromCharCode(65+j)+'. '+t+'</button>').join('')+'</div><div class="feedback" id="fb'+i+'"></div>';
+  c.appendChild(d);
+  d.querySelectorAll('.option-btn').forEach(btn=>btn.addEventListener('click',()=>{
+   if(done[i])return;done[i]=1;const j=+btn.dataset.j,bs=d.querySelectorAll('.option-btn'),fb=document.getElementById('fb'+i);
+   bs.forEach(x=>x.disabled=true);bs[q.a].classList.add('correct');
+   const ok=j===q.a;if(!ok)btn.classList.add('wrong');
+   fb.className='feedback '+(ok?'correct-fb':'wrong-fb')+' show';
+   fb.innerHTML=(ok?'✅ <strong>ถูกต้อง!</strong><br>':'❌ <strong>ไม่ถูกต้อง</strong> คำตอบคือ '+String.fromCharCode(65+q.a)+'<br>')+q.e.replace(/\n/g,'<br>');}));});
+});</script></body></html>

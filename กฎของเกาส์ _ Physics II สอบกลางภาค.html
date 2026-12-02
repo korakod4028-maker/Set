@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>กฎของเกาส์ | Physics II สอบกลางภาค</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap');
+:root{--bg:#0d0f1a;--s:#141828;--s2:#1c2235;--bd:#2a3050;--a:#6c63ff;--a2:#00d4aa;--a3:#ff6b6b;--a4:#ffd93d;--t:#e8eaf6;--td:#8892b0;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:var(--bg);color:var(--t);font:16px/1.7 'Sarabun',sans-serif}
+.hero{background:linear-gradient(135deg,#0d0f1a,#1a1040 50%,#0d1a2a);padding:48px 20px 36px;text-align:center;border-bottom:1px solid var(--bd)}
+.badge{display:inline-block;background:rgba(108,99,255,.15);border:1px solid rgba(108,99,255,.4);color:#a89fff;font-size:12px;font-weight:600;letter-spacing:2px;padding:4px 14px;border-radius:20px;margin-bottom:14px}
+.hero h1{font-size:clamp(28px,6vw,48px);font-weight:800;line-height:1.2}.hero h1 span{color:var(--a)}
+.hero p{color:var(--td);margin-top:8px}
+.eq{font-family:'IBM Plex Mono',monospace;color:var(--a2);font-size:22px;margin-top:18px}
+nav{display:flex;gap:4px;padding:12px 16px;background:var(--s);border-bottom:1px solid var(--bd);overflow-x:auto;position:sticky;top:0;z-index:9}
+nav button{white-space:nowrap;padding:8px 16px;border-radius:8px;border:0;background:transparent;color:var(--td);font:500 14px 'Sarabun',sans-serif;cursor:pointer}
+nav button:hover{background:var(--s2);color:var(--t)}nav button.on{background:var(--a);color:#fff;font-weight:600}
+main{max-width:860px;margin:0 auto;padding:28px 18px 80px}
+.sec{display:none}.sec.on{display:block}
+.card{background:var(--s);border:1px solid var(--bd);border-radius:12px;padding:22px;margin-bottom:18px}
+h2{font-size:20px;font-weight:700;margin-bottom:8px}h3{font-size:16px;color:var(--a4);margin:14px 0 6px}
+p,li{color:#c9cee8}ul{padding-left:22px}
+.box{border-left:3px solid var(--a);background:rgba(108,99,255,.08);border-radius:0 8px 8px 0;padding:12px 16px;margin:12px 0}
+.box.ex{border-color:var(--a2);background:rgba(0,212,170,.06)}.box.w{border-color:var(--a3);background:rgba(255,107,107,.07)}
+.lb{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--a);margin-bottom:2px}.ex .lb{color:var(--a2)}.w .lb{color:var(--a3)}
+.f{font-family:'IBM Plex Mono',monospace;font-size:17px;color:var(--a4);text-align:center;padding:8px 0;overflow-x:auto}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:520px}
+th,td{border:1px solid var(--bd);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--s2);color:var(--a4)}
+td.m{font-family:'IBM Plex Mono',monospace;color:var(--a2);white-space:nowrap}
+.q{background:var(--s);border:1px solid var(--bd);border-radius:12px;padding:20px;margin-bottom:16px}
+.qn{font-size:12px;color:var(--a);font-weight:700;margin-bottom:4px}
+.o{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 14px;border-radius:8px;border:1px solid var(--bd);background:var(--s2);color:var(--t);font:15px 'Sarabun',sans-serif;cursor:pointer}
+.o:hover:not(:disabled){border-color:var(--a)}.o.ok{border-color:var(--a2);background:rgba(0,212,170,.15)}.o.no{border-color:var(--a3);background:rgba(255,107,107,.15)}
+.fb{display:none;margin-top:12px;padding:12px 16px;border-radius:8px;background:var(--s2);font-size:14.5px;white-space:pre-line}.fb.show{display:block}
+</style>
+</head>
+<body>
+<div class="hero">
+<div class="badge">261102 PHYSICS II · MIDTERM</div>
+<h1>ฟลักซ์ไฟฟ้า และ <span>กฎของเกาส์</span></h1>
+<p>สรุปเตรียมสอบกลางภาค จากสไลด์ Chapter 24 Gauss's Law</p>
+<div class="eq">Φ<sub>E</sub> = ∮ E·dA = q<sub>in</sub> / ε₀</div>
+</div>
+<nav id="nav"></nav>
+<main>
+
+<div class="sec on" id="s0">
+<div class="card"><h2>⚡ 1. ฟลักซ์ไฟฟ้า (Electric Flux)</h2>
+<p>ฟลักซ์ไฟฟ้า Φ<sub>E</sub> คือปริมาณที่แปรผันตามจำนวนเส้นสนามไฟฟ้าที่พุ่งผ่านพื้นผิว หน่วย N·m²/C</p>
+<div class="box"><div class="lb">สนามสม่ำเสมอ ผิวระนาบ</div>
+<div class="f">Φ<sub>E</sub> = E·A = EA cos θ</div>
+<p>E = สนามไฟฟ้า (N/C), A = เวกเตอร์พื้นที่ มีขนาดเท่าพื้นที่ผิว ทิศตั้งฉากกับผิว, θ = มุมระหว่าง E กับ A</p></div>
+<div class="box"><div class="lb">กรณีทั่วไป (สนามไม่สม่ำเสมอ / ผิวโค้ง)</div>
+<div class="f">Φ<sub>E</sub> = lim Σ E<sub>i</sub>·ΔA<sub>i</sub> = ∫ E·dA</div></div>
+<div class="box w"><div class="lb">ระวังเรื่องมุม</div>
+<p>θ วัดจาก "เส้นตั้งฉากกับผิว" เสมอ ไม่ใช่มุมที่ทำกับตัวแผ่น ถ้าผิวเอียงทำมุม φ กับสนาม ให้ใช้ θ = 90° − φ</p>
+<p><b>ผิวปิด:</b> เวกเตอร์ A ชี้ออกนอกผิวเสมอ</p></div>
+<h3>ตารางเครื่องหมายของฟลักซ์</h3>
+<div class="tw"><table><tr><th>มุม θ</th><th>cos θ</th><th>ความหมาย</th></tr>
+<tr><td class="m">0° ≤ θ &lt; 90°</td><td class="m">+</td><td>เส้นสนามพุ่ง<b>ออก</b>จากผิวปิด ฟลักซ์บวก</td></tr>
+<tr><td class="m">θ = 90°</td><td class="m">0</td><td>สนามขนานกับผิว ฟลักซ์เป็นศูนย์</td></tr>
+<tr><td class="m">90° &lt; θ ≤ 180°</td><td class="m">−</td><td>เส้นสนามพุ่ง<b>เข้า</b>ผิวปิด ฟลักซ์ลบ</td></tr></table></div>
+<div class="box ex"><div class="lb">ตัวอย่าง: กล่องสามเหลี่ยม E = 7.80×10⁴ N/C (ขนานแนวระดับ)</div>
+<p>ผิวตั้ง A′ = 0.10×0.30 = 0.030 m², θ = 180° → Φ = −2.34×10³ N·m²/C</p>
+<p>ผิวเอียง ความยาวด้านเอียง = 0.10/cos 60° = 0.20 m, A = 0.060 m², θ = 60° → Φ = +2.34×10³</p>
+<p>ผิวล่างและสามเหลี่ยมข้าง 3 ผิว θ = 90° → 0 &nbsp;⇒ <b>Φ รวม = 0</b> (ไม่มีประจุอยู่ในกล่อง)</p></div>
+</div></div>
+
+<div class="sec" id="s1">
+<div class="card"><h2>🔒 2. กฎของเกาส์ (Gauss's Law)</h2>
+<div class="box"><div class="lb">กฎของเกาส์</div>
+<p>ฟลักซ์สุทธิผ่านผิวปิดใดๆ (ผิวเกาส์) เท่ากับประจุสุทธิที่อยู่ภายในผิว หารด้วย ε₀ และไม่ขึ้นกับรูปร่างของผิว</p>
+<div class="f">Φ<sub>E</sub> = ∮ E·dA = q<sub>in</sub> / ε₀</div></div>
+<h3>พิสูจน์กับประจุจุด (ผิวเกาส์ทรงกลมรัศมี r)</h3>
+<p>E = kq/r² ชี้ออกตามแนวรัศมี ขนานกับ dA ทุกจุด (θ = 0) และคงที่บนผิว จึงดึง E ออกนอกอินทิกรัลได้</p>
+<div class="f">Φ = E(4πr²) = (kq/r²)(4πr²) = 4πkq = q/ε₀</div>
+<p>โดย k = 1/(4πε₀) ดังนั้นฟลักซ์ไม่ขึ้นกับรัศมี r</p>
+<div class="box w"><div class="lb">จุดที่ออกสอบบ่อย</div>
+<ul><li>q<sub>in</sub> คือประจุ<b>เฉพาะภายใน</b>ผิว บวกลบกันตามเครื่องหมาย ประจุนอกผิวไม่นับ</li>
+<li>ประจุนอกผิวยังสร้างสนาม E บนผิวได้ แต่เส้นสนามที่ทะลุเข้ามาก็ทะลุออกไป ฟลักซ์สุทธิจากประจุนั้นจึงเป็น 0</li>
+<li>ย้ายตำแหน่งประจุภายในผิว: ฟลักซ์รวมไม่เปลี่ยน แต่ฟลักซ์ผ่านแต่ละหน้าอาจเปลี่ยน</li>
+<li>เปลี่ยนรูปร่างหรือรัศมีผิวเกาส์: ฟลักซ์รวมไม่เปลี่ยน ตราบที่ประจุภายในเท่าเดิม</li>
+<li>Φ &gt; 0 มีประจุสุทธิบวก, Φ &lt; 0 มีประจุสุทธิลบ (เส้นพุ่งเข้ามากกว่าออก), Φ = 0 ประจุสุทธิเป็นศูนย์</li></ul></div>
+<h3>เทคนิคจากโจทย์ในสไลด์</h3>
+<ul><li>ประจุ q อยู่กึ่งกลางลูกบาศก์: ผ่านแต่ละหน้า = q/(6ε₀) (ใช้สมมาตร) ถ้าไม่อยู่กึ่งกลาง ฟลักซ์แต่ละหน้าไม่เท่ากัน แต่รวมยังเป็น q/ε₀</li>
+<li>ประจุอยู่ห่างแผ่นระนาบใหญ่ (หรืออยู่ใกล้ผิวมากๆ): ผ่านแผ่นระนาบ = q/(2ε₀)</li>
+<li>เส้นประจุผ่านทรงกลมรัศมี R ห่างจุดศูนย์กลาง d: R ≤ d ได้ 0, R &gt; d ได้ 2λ√(R²−d²)/ε₀</li>
+<li>ผิวโค้งครึ่งทรงกลมเมื่อประจุอยู่ที่ศูนย์กลาง: Φ<sub>โค้ง</sub> = q/(2ε₀) และ Φ<sub>ราบ</sub> = −q/(2ε₀) เพราะผิวปิดรวมมีฟลักซ์เป็น 0</li></ul>
+</div></div>
+
+<div class="sec" id="s2">
+<div class="card"><h2>🧭 3. การประยุกต์ใช้กฎของเกาส์</h2>
+<p>ใช้หา E ได้เฉพาะเมื่อประจุกระจายแบบ<b>สมมาตรสูง</b> (ทรงกลม ทรงกระบอก แผ่นระนาบ) เพื่อให้ผิวเกาส์ทำให้ E คงที่ และ E ขนาน (cos 0 = 1) หรือตั้งฉาก (cos 90° = 0) กับ dA ในแต่ละส่วน</p>
+<div class="box"><div class="lb">ขั้นตอนมาตรฐาน</div>
+<ol style="padding-left:22px"><li>ดูสมมาตรของประจุ แล้วเดาทิศของ E</li><li>สร้างผิวเกาส์ที่ผ่านจุดที่ต้องการหา E</li><li>หา q<sub>in</sub> และคำนวณ ∮E·dA</li><li>แก้สมการหา E</li></ol></div>
+<div class="tw"><table><tr><th>การกระจายประจุ</th><th>ผิวเกาส์</th><th>สนามไฟฟ้า E</th></tr>
+<tr><td>ทรงกลมตัน (ฉนวน) รัศมี a ประจุรวม Q สม่ำเสมอทั้งปริมาตร</td><td>ทรงกลมรัศมี r</td><td class="m">r ≥ a: kQ/r²<br>r ≤ a: kQr/a³</td></tr>
+<tr><td>เส้นประจุยาวอนันต์ λ (C/m)</td><td>ทรงกระบอกรัศมี r ยาว l</td><td class="m">E = λ/(2πε₀r) = 2kλ/r</td></tr>
+<tr><td>แผ่นประจุอนันต์ (ฉนวน) σ (C/m²)</td><td>ทรงกระบอกเล็กทะลุแผ่น (2 หน้าตัด)</td><td class="m">E = σ/(2ε₀)</td></tr>
+<tr><td>ทรงกระบอกยาวตัน ρ (C/m³)</td><td>ทรงกระบอกรัศมี r ภายใน</td><td class="m">E = ρr/(2ε₀)</td></tr></table></div>
+<div class="box ex"><div class="lb">ที่มาของทรงกลมตัน</div>
+<p>ภายนอก q<sub>in</sub> = Q: E(4πr²) = Q/ε₀ จึงได้ E = kQ/r² เหมือนประจุจุดที่ศูนย์กลาง</p>
+<p>ภายใน q<sub>in</sub> = ρ(4/3)πr³ โดย ρ = Q/((4/3)πa³) จึงได้ E = kQr/a³ เพิ่มเชิงเส้นตาม r</p>
+<p>ที่ r = a ทั้งสองสูตรให้ kQ/a² เท่ากัน สนามต่อเนื่องที่ผิว</p></div>
+<div class="box w"><div class="lb">ข้อควรระวัง</div>
+<p>แผ่นประจุฉนวนมีสนามออก <b>สองด้าน</b> ผิวเกาส์ทะลุทั้งสองหน้าตัด จึงได้ 2EA = σA/ε₀ ส่วนผิวตัวนำมีสนามออกด้านเดียว ได้ σ/ε₀ (ต่างกัน 2 เท่า)</p></div>
+</div></div>
+
+<div class="sec" id="s3">
+<div class="card"><h2>🛡️ 4. ตัวนำในสมดุลไฟฟ้าสถิต</h2>
+<div class="box"><div class="lb">สมบัติ 4 ข้อ</div>
+<ol style="padding-left:22px">
+<li>E = 0 ทุกจุด<b>ภายในเนื้อตัวนำ</b> ไม่ว่าจะตันหรือกลวง</li>
+<li>ตัวนำโดดเดี่ยวที่มีประจุ ประจุจะกระจายอยู่ที่<b>ผิว</b>เท่านั้น</li>
+<li>สนามที่จุดนอกผิวตัวนำ <b>ตั้งฉากกับผิว</b> ขนาด E = σ/ε₀</li>
+<li>ผิวที่มีรัศมีความโค้งน้อยที่สุด (ยอดแหลม) มีความหนาแน่นประจุ σ มากที่สุด</li></ol></div>
+<h3>ที่มาของข้อ 3 (ผิวเกาส์ทรงกระบอกเล็กคร่อมผิว)</h3>
+<p>ด้านในตัวนำ E = 0 และด้านข้างขนานผิว จึงเหลือฟลักซ์เฉพาะหน้าตัดด้านนอก: EA = σA/ε₀ ⇒ E = σ/ε₀</p>
+<h3>ตัวนำกลวงล้อมประจุ</h3>
+<p>ผิวเกาส์ในเนื้อตัวนำ (E = 0) ⇒ q<sub>in</sub> = 0 ดังนั้น ผิวด้านในของตัวนำเหนี่ยวนำประจุ <b>−q ของประจุที่อยู่ภายใน</b> ส่วนผิวด้านนอกมีประจุ = (ประจุรวมของตัวนำ) − (ประจุที่ผิวด้านใน)</p>
+<div class="box ex"><div class="lb">ตัวอย่าง 2.7 ทรงกลมตัน +Q ในเปลือกตัวนำ (b &lt; r &lt; c) ประจุรวม −2Q</div>
+<div class="tw"><table><tr><th>บริเวณ</th><th>E</th></tr>
+<tr><td>1 ภายในฉนวน r &lt; a</td><td class="m">kQr/a³</td></tr>
+<tr><td>2 a &lt; r &lt; b</td><td class="m">kQ/r²</td></tr>
+<tr><td>3 ในเนื้อตัวนำ b &lt; r &lt; c</td><td class="m">0</td></tr>
+<tr><td>4 r &gt; c</td><td class="m">k(Q−2Q)/r² = −kQ/r² (พุ่งเข้า)</td></tr></table></div>
+<p>ผิวด้านในเปลือกมีประจุ −Q และผิวด้านนอกมีประจุ −2Q − (−Q) = −Q</p></div>
+</div></div>
+
+<div class="sec" id="s4">
+<div class="card"><h2>📋 สูตรสรุป</h2>
+<div class="tw"><table><tr><th>เรื่อง</th><th>สูตร</th></tr>
+<tr><td>ฟลักซ์ (สม่ำเสมอ)</td><td class="m">Φ = EA cos θ</td></tr>
+<tr><td>ฟลักซ์ (ทั่วไป)</td><td class="m">Φ = ∫ E·dA</td></tr>
+<tr><td>กฎของเกาส์</td><td class="m">∮E·dA = q<sub>in</sub>/ε₀</td></tr>
+<tr><td>ประจุจุด</td><td class="m">E = kq/r², k = 1/(4πε₀)</td></tr>
+<tr><td>ทรงกลมตัน (นอก / ใน)</td><td class="m">kQ/r² , kQr/a³</td></tr>
+<tr><td>เส้นประจุ</td><td class="m">E = 2kλ/r</td></tr>
+<tr><td>แผ่นฉนวน</td><td class="m">E = σ/(2ε₀)</td></tr>
+<tr><td>ผิวตัวนำ</td><td class="m">E = σ/ε₀</td></tr>
+<tr><td>ค่าคงที่</td><td class="m">ε₀ = 8.85×10⁻¹² C²/N·m², k = 8.99×10⁹ N·m²/C²</td></tr></table></div>
+<div class="box w"><div class="lb">เช็กก่อนส่งข้อสอบ</div>
+<ul><li>แปลงหน่วยก่อนเสมอ (cm → m, μC → 10⁻⁶ C, nC → 10⁻⁹ C)</li>
+<li>เครื่องหมายของประจุกำหนดทิศ E (ลบ = พุ่งเข้า) และเครื่องหมายของฟลักซ์</li>
+<li>ดูว่าผิวเกาส์ล้อมประจุใดบ้าง ก่อนแทนค่า q<sub>in</sub></li></ul></div>
+</div></div>
+
+<div class="sec" id="s5"><div id="qz"></div></div>
+
+</main>
+<script>
+var tabs=['ฟลักซ์ไฟฟ้า','กฎของเกาส์','การประยุกต์','ตัวนำ','สูตรสรุป','แบบทดสอบ'];
+var nav=document.getElementById('nav');
+tabs.forEach(function(t,i){var b=document.createElement('button');b.textContent=t;if(!i)b.className='on';
+b.onclick=function(){document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('on')});
+document.getElementById('s'+i).classList.add('on');nav.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');window.scrollTo(0,0)};nav.appendChild(b)});
+var Q=[
+{q:'สนามสม่ำเสมอ E = 7.80×10⁴ N/C พุ่งเข้าตั้งฉากกับผิวสี่เหลี่ยม 0.030 m² (θ = 180° กับเวกเตอร์พื้นที่ชี้ออก) ฟลักซ์เป็นเท่าใด',o:['+2.34×10³ N·m²/C','−2.34×10³ N·m²/C','0','−4.68×10³ N·m²/C'],a:1,e:'Φ = EA cos 180° = (7.80×10⁴)(0.030)(−1) = −2.34×10³ N·m²/C เครื่องหมายลบหมายถึงเส้นสนามพุ่งเข้าผิวปิด'},
+{q:'ผิวเกาส์ทรงกลมล้อมประจุ +1.00 nC และ −3.00 nC ส่วนประจุ +2.00 nC อยู่นอกผิว ฟลักซ์สุทธิเป็นเท่าใด',o:['+339 N·m²/C','−226 N·m²/C','+113 N·m²/C','0'],a:1,e:'นับเฉพาะประจุภายใน q_in = 1 − 3 = −2 nC\nΦ = (−2×10⁻⁹)/(8.85×10⁻¹²) = −226 N·m²/C'},
+{q:'ประจุ 170 μC อยู่กึ่งกลางลูกบาศก์ ฟลักซ์ผ่านหนึ่งหน้าเป็นเท่าใด',o:['1.92×10⁷','3.20×10⁶','6.40×10⁶','1.92×10⁶'],a:1,e:'ฟลักซ์รวม = q/ε₀ = 170×10⁻⁶/8.85×10⁻¹² = 1.92×10⁷ N·m²/C\nสมมาตร 6 หน้า: 1.92×10⁷/6 = 3.20×10⁶ N·m²/C'},
+{q:'ทรงกลมตันฉนวน a = 40.0 cm ประจุ 26.0 μC กระจายสม่ำเสมอ สนามที่ r = 10.0 cm ใกล้เคียงข้อใด',o:['0','365 kN/C','1.46 MN/C','23.4 kN/C'],a:1,e:'r < a ใช้ E = kQr/a³\n= (8.99×10⁹)(26.0×10⁻⁶)(0.100)/(0.400)³ ≈ 3.65×10⁵ N/C = 365 kN/C'},
+{q:'เส้นประจุยาวมาก λ = −90.0 μC/m สนามที่ห่าง 10.0 cm มีขนาดและทิศใด',o:['16.2 MN/C พุ่งออก','16.2 MN/C พุ่งเข้าหาเส้น','8.09 MN/C พุ่งเข้า','1.62 MN/C พุ่งออก'],a:1,e:'E = 2kλ/r = 2(8.99×10⁹)(90×10⁻⁶)/0.100 ≈ 1.62×10⁷ N/C\nλ เป็นลบ สนามจึงพุ่งเข้าหาเส้นประจุ'},
+{q:'ตัวนำแบนไม่มีประจุสุทธิอยู่ในสนามสม่ำเสมอ 80.0 kN/C ตั้งฉากกับแผ่น ความหนาแน่นประจุที่ผิวแต่ละด้านคือข้อใด',o:['354 nC/m²','708 nC/m²','1.42 μC/m²','80 nC/m²'],a:1,e:'ผิวตัวนำ E = σ/ε₀\nσ = (8.00×10⁴)(8.85×10⁻¹²) = 7.08×10⁻⁷ C/m² = 708 nC/m² (บวกด้านหนึ่ง ลบอีกด้าน)'},
+{q:'ประจุอยู่ในผิวปิดแล้วถูกย้ายไปตำแหน่งอื่นภายในผิวเดิม ข้อใดถูก',o:['ฟลักซ์รวมเปลี่ยน','ฟลักซ์รวมไม่เปลี่ยน แต่ฟลักซ์แต่ละหน้าอาจเปลี่ยน','ฟลักซ์ทุกหน้าไม่เปลี่ยน','ฟลักซ์รวมเป็นศูนย์'],a:1,e:'กฎของเกาส์อ้างถึงประจุรวมภายในผิวเท่านั้น ไม่ขึ้นกับตำแหน่ง ฟลักซ์รวมจึงคงเดิม แต่การกระจายฟลักซ์ผ่านแต่ละส่วนของผิวเปลี่ยนได้'}
+];
+var qz=document.getElementById('qz');
+Q.forEach(function(x,i){var d=document.createElement('div');d.className='q';
+d.innerHTML='<div class="qn">ข้อ '+(i+1)+' / '+Q.length+'</div><div>'+x.q+'</div>'+x.o.map(function(t,j){return '<button class="o" data-j="'+j+'">'+String.fromCharCode(65+j)+'. '+t+'</button>'}).join('')+'<div class="fb"></div>';
+var done=false;d.querySelectorAll('.o').forEach(function(b){b.onclick=function(){if(done)return;done=true;var j=+b.dataset.j,bs=d.querySelectorAll('.o');
+bs.forEach(function(k){k.disabled=true});bs[x.a].classList.add('ok');if(j!==x.a)b.classList.add('no');
+var f=d.querySelector('.fb');f.classList.add('show');f.textContent=(j===x.a?'✅ ถูกต้อง\n':'❌ ไม่ถูกต้อง คำตอบคือ '+String.fromCharCode(65+x.a)+'\n')+x.e}});qz.appendChild(d)});
+</script>
+</body>
+</html>
