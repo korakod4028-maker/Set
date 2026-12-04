@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux Foundation 19 — Inodes</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0f1117;--s:#1a1d27;--s2:#222636;--s3:#2a2f44;--b:#2e3349;--b2:#3d4565;--t:#e8eaf6;--t2:#9ea3c0;--t3:#6b7094;--ac:#7c83f5;--acb:rgba(124,131,245,.12);--g:#1db87a;--gb:rgba(29,184,122,.1);--a:#f5a623;--ab:rgba(245,166,35,.1);--r:#f56565;--rb:rgba(245,101,101,.1);--mono:'JetBrains Mono','Fira Code','Courier New',monospace;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans Thai',sans-serif}
+body{background:var(--bg);color:var(--t);font-family:var(--sans);padding:24px 16px;line-height:1.6}
+.wrap{max-width:780px;margin:0 auto}
+.hero{background:var(--s);border:1px solid var(--b);border-radius:16px;padding:26px;margin-bottom:18px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#1db87a,#7c83f5,#f56565)}
+.badge{display:inline-block;background:var(--acb);color:var(--ac);font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;margin-bottom:10px}
+h1{font-size:26px}h1 code{color:var(--ac);font-family:var(--mono)}.sub{color:var(--t2);font-size:13px;margin-top:4px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tab{padding:8px 14px;border-radius:8px;border:1px solid var(--b);background:var(--s);color:var(--t2);font-size:13px;cursor:pointer;font-family:var(--sans)}
+.tab.on{background:var(--acb);color:var(--ac);border-color:var(--ac)}
+.pane{display:none;animation:f .25s}.pane.on{display:block}@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.card{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:18px;margin-bottom:14px}
+h2{font-size:15px;margin-bottom:10px}h3{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.6px;margin:14px 0 6px}
+p,li{font-size:13.5px;color:var(--t2)}ul{padding-left:18px}li{margin:3px 0}
+b,strong{color:var(--t)}
+code{background:var(--s3);color:var(--ac);padding:1px 6px;border-radius:4px;font-family:var(--mono);font-size:12px}
+pre{background:#0b0d13;border:1px solid var(--b);border-radius:8px;padding:12px;overflow-x:auto;font-family:var(--mono);font-size:12px;color:#c9cdf2;margin:8px 0;line-height:1.55}
+.cmd{display:grid;grid-template-columns:minmax(150px,auto) 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--b);align-items:start}.cmd:last-child{border:0}
+.cmd code{white-space:nowrap}
+.note{border-radius:8px;padding:10px 12px;font-size:12.5px;margin:10px 0;border:1px solid}
+.warn{background:var(--ab);border-color:rgba(245,166,35,.3);color:#f7c26b}
+.add{background:var(--gb);border-color:rgba(29,184,122,.3);color:#6fe0b2}
+.err{background:var(--rb);border-color:rgba(245,101,101,.3);color:#f9a0a0}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--b);color:var(--t2)}th{color:var(--t);background:var(--s2)}
+.tank{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}.tk{flex:1;min-width:200px;background:var(--s2);border-radius:10px;padding:12px}
+.bar{height:10px;background:var(--s3);border-radius:5px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%}
+.q{margin-bottom:14px}.qt{font-size:14px;color:var(--t);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;padding:9px 12px;margin:5px 0;border-radius:8px;border:1px solid var(--b);background:var(--s2);color:var(--t);font-size:13px;cursor:pointer;font-family:var(--sans)}
+.opt:hover:not(:disabled){border-color:var(--ac)}.opt.ok{background:var(--gb);border-color:var(--g)}.opt.no{background:var(--rb);border-color:var(--r)}
+.ex{display:none;font-size:12.5px;color:var(--t2);background:var(--s2);border-left:3px solid var(--ac);padding:8px 10px;border-radius:0 8px 8px 0;margin-top:6px}
+.score{text-align:center;padding:18px}.score .n{font-size:34px;font-weight:700;color:var(--g)}
+.btn{padding:9px 20px;border-radius:10px;border:1px solid var(--b2);background:var(--s);color:var(--t);cursor:pointer;font-size:13px;margin-top:8px;font-family:var(--sans)}.btn:hover{border-color:var(--ac)}
+details{background:var(--s2);border-radius:8px;padding:9px 12px;margin:8px 0}summary{cursor:pointer;color:var(--t);font-size:13px}
+footer{text-align:center;font-size:12px;color:var(--t3);margin-top:24px;padding-top:16px;border-top:1px solid var(--b)}
+@media(max-width:560px){.cmd{grid-template-columns:1fr;gap:4px}}
+</style></head><body><div class="wrap">
+<div class="hero"><span class="badge">Linux Foundation · บทที่ 19</span>
+<h1>Inodes <code>(ไอโหนด)</code></h1><p class="sub">คู่มือทบทวนฉบับสมบูรณ์ พร้อมแบบฝึกหัด · Cloud Engineer Edition</p></div>
+<div class="tabs" id="tabs"></div>
+
+<div class="pane on" id="p0">
+<div class="card"><h2>🧠 Inode คืออะไร</h2>
+<ul><li><b>Index Node</b> — โครงสร้างข้อมูลของ filesystem ที่เก็บ <b>metadata</b> ของไฟล์ และ <b>ชี้ตำแหน่ง data block</b> บนดิสก์</li>
+<li>ข้อมูลใน inode: ประเภทไฟล์, permission, owner (UID), group (GID), ขนาด, timestamps (atime / mtime / ctime), จำนวน hard link, ตัวชี้ไปยัง block/extent</li>
+<li>จำนวน inode ใน ext4 สูงสุด <b>2³² ≈ 4.3 พันล้านตัว</b> (เลข inode 32 บิต)</li>
+<li>ค่าเริ่มต้นทั่วไปของ ext4: สร้าง <b>1 inode ต่อ 16 KB</b> ของความจุ (กำหนดตอน <code>mkfs</code> ผ่าน <code>mke2fs.conf</code>)</li></ul>
+<div class="note err">⚠️ <b>จุดที่ต้นฉบับขาด:</b> inode <b>ไม่เก็บชื่อไฟล์</b>! ชื่อไฟล์อยู่ใน <b>directory entry</b> (ตารางจับคู่ ชื่อ → เลข inode) และ inode ก็ไม่เก็บเนื้อหาไฟล์ (เนื้อหาอยู่ใน data block)</div></div>
+
+<div class="card"><h2>⚖️ Inode vs Disk Space</h2>
+<p>1 ไฟล์ (หรือ 1 directory / symlink) = ใช้ 1 inode ไม่ว่าไฟล์จะเล็กหรือใหญ่แค่ไหน</p>
+<div class="tank"><div class="tk"><b>🪣 ไฟล์ใหญ่ไม่กี่ไฟล์</b><div class="bar"><i style="width:98%;background:var(--r)"></i></div><p>Disk Space เต็ม (Use% 100%) แต่ inode เหลือเพียบ</p></div>
+<div class="tk"><b>🥤 ไฟล์เล็กล้านไฟล์</b><div class="bar"><i style="width:100%;background:var(--a)"></i></div><p>Inode เต็ม (IUse% 100%) ทั้งที่ดิสก์ยังว่าง</p></div></div>
+<p>เปรียบเทียบ: <b>Disk space = ปริมาณน้ำ</b> · <b>Inode = จำนวนถังที่มี</b> — ถังหมดก่อนน้ำเต็มก็เก็บเพิ่มไม่ได้</p>
+<div class="note warn">🚨 อาการจริง: <code>No space left on device</code> ทั้งที่ <code>df -h</code> ยังว่าง → ให้รัน <code>df -i</code> ทันที</div>
+<div class="note add">➕ <b>เพิ่มเติม:</b> ext4 กำหนดจำนวน inode <b>ตายตัวตอน format</b> (เพิ่มภายหลังไม่ได้ ต้อง backup แล้ว mkfs ใหม่) ส่วน <b>XFS</b> และ <b>Btrfs</b> จัดสรร inode แบบ dynamic จึงเจอปัญหานี้น้อยกว่ามาก</div></div>
+<div class="card"><h2>🔗 Hard link vs Symbolic link (เพิ่มเติม)</h2>
+<table><tr><th></th><th>Hard link</th><th>Symlink</th></tr><tr><td>Inode</td><td>ใช้ inode <b>เดียวกัน</b> กับต้นฉบับ</td><td>มี inode <b>ของตัวเอง</b></td></tr><tr><td>ลบต้นฉบับ</td><td>ยังเข้าถึงข้อมูลได้ (link count ลดลง)</td><td>กลายเป็น dangling link</td></tr><tr><td>ข้าม filesystem</td><td>ไม่ได้</td><td>ได้</td></tr><tr><td>ชี้ directory</td><td>ไม่ได้</td><td>ได้</td></tr><tr><td>คำสั่ง</td><td><code>ln a b</code></td><td><code>ln -s a b</code></td></tr></table>
+<p>ข้อมูลจะถูกลบจริงเมื่อ <b>link count = 0</b> และไม่มี process เปิดไฟล์นั้นอยู่</p></div></div>
+
+<div class="pane" id="p1"><div class="card"><h2>⌨️ คำสั่งตรวจสอบ</h2>
+<div class="cmd"><code>df /dev/vda1</code><p>ดูพื้นที่ดิสก์ที่ใช้ไป</p></div>
+<div class="cmd"><code>df -i /dev/vda1</code><p>ดูจำนวน inode (Inodes / IUsed / IFree / IUse%) — <code>-i</code> = inodes</p></div>
+<div class="cmd"><code>ls -i file</code><p>ดูเลข inode ของไฟล์</p></div>
+<div class="cmd"><code>ls -li</code><p>long format + เลข inode (ไฟล์ที่ inode เดียวกัน = hard link ของกันและกัน)</p></div>
+<div class="cmd"><code>stat file</code><p>➕ ดู inode, size, blocks, links, timestamps ครบในคำสั่งเดียว</p></div>
+<div class="cmd"><code>blockdev --getbsz /dev/vda</code><p>ดู block size ที่ kernel ใช้กับอุปกรณ์ (มักเป็น 4096 B = 4 KB)</p></div>
+<div class="cmd"><code>df -B 4096 /dev/vda1</code><p>แสดงขนาดเป็นหน่วย block ละ 4096 ไบต์</p></div>
+<div class="cmd"><code>tune2fs -l /dev/vda1</code><p>➕ ดูพารามิเตอร์ ext2/3/4: Inode count, Free inodes, Inode size, Block size (หรือ <code>dumpe2fs -h</code>)</p></div>
+<div class="cmd"><code>stat -f /</code><p>➕ ข้อมูล filesystem (Block size, Inodes total/free) ใช้ได้กับทุก fs</p></div></div>
+<div class="note err">⚠️ <b>แก้ไขจากต้นฉบับ:</b> <code>blockdev --getbsz</code> คือ block size ของ <i>block device</i> ซึ่งอาจต่างจาก block size ของ <i>filesystem</i> — ค่าที่เชื่อถือได้กว่าคือ <code>stat -f -c %s /</code> หรือ <code>tune2fs -l</code></div>
+<div class="card"><h2>📟 ตัวอย่างผลลัพธ์ <code>df -i</code></h2><pre>Filesystem      Inodes  IUsed   IFree IUse% Mounted on
+/dev/vda1      6553600 312045 6241555    5% /</pre>
+<p>IUse% ใกล้ 100% = อันตราย แม้ <code>df -h</code> จะยังว่าง</p></div></div>
+
+<div class="pane" id="p2">
+<div class="card"><h2>🔬 เจาะลึกด้วย debugfs</h2>
+<pre># หาเลข inode ก่อน
+ls -i /etc/hostname      # 1234567 /etc/hostname
+# อ่านค่า inode โดยตรง (ต้องใช้ root)
+debugfs -R "stat &lt;1234567&gt;" /dev/vda1</pre>
+<ul><li>วงเล็บ <code>&lt; &gt;</code> บอกว่าเป็น <b>เลข inode</b> ไม่ใช่ path</li>
+<li><b>EXTENTS:</b> แสดงช่วงบล็อกแรก→สุดท้ายของไฟล์ ใช้ดู <b>fragmentation</b> ได้ (หลาย extent = ข้อมูลกระจัดกระจาย)</li>
+<li>ใช้ได้โดยไม่ต้อง unmount เพราะเป็นโหมดอ่านอย่างเดียว (read-only โดยค่าเริ่มต้น)</li></ul>
+<div class="note add">➕ <b>เพิ่มเติม:</b> ext4 ใช้ <b>extents</b> ส่วน ext2/ext3 ใช้ block pointers (12 direct + single/double/triple indirect) ซึ่งช้ากว่ากับไฟล์ใหญ่</div></div>
+<div class="card"><h2>📁 Directory คือไฟล์ที่มี inode</h2>
+<ul><li><code>.</code> = ชี้ไป inode ของ directory ปัจจุบัน (เลขเดียวกับตัวเอง)</li>
+<li><code>..</code> = ชี้ไป inode ของ parent เช่น ใน <code>/root</code> ตัว <code>..</code> มีเลขเดียวกับ <code>/</code></li>
+<li>ข้อยกเว้น: ที่ <code>/</code> เอง <code>..</code> ชี้กลับมาที่ <code>/</code></li>
+<li>➕ link count ของ directory = <b>2 + จำนวน subdirectory</b></li></ul>
+<pre>ls -ial /root
+ls -id / /root .. .      # เทียบเลข inode</pre></div></div>
+
+<div class="pane" id="p3">
+<div class="card"><h2>🛠️ Troubleshooting: Inode เต็ม (เพิ่มหัวข้อ)</h2>
+<h3>1) ยืนยันอาการ</h3><pre>df -h /      # พื้นที่ยังว่าง
+df -i /      # IUse% = 100%</pre>
+<h3>2) หา directory ที่มีไฟล์เยอะผิดปกติ</h3><pre>for d in /*; do echo "$(find "$d" -xdev 2&gt;/dev/null | wc -l) $d"; done | sort -nr | head
+# ไล่ลงลึกขึ้นเรื่อยๆ ใน directory ที่เยอะสุด
+find /var -xdev -type f | cut -d/ -f1-4 | sort | uniq -c | sort -nr | head</pre>
+<h3>3) สาเหตุที่พบบ่อย</h3><ul><li>Session/cache files (PHP sessions, <code>/var/spool</code>, mail queue)</li><li>Log หมุนเวียนไม่ทำงาน, ไฟล์ temp จาก CI/build</li><li>Docker layers / container overlay2 สะสม</li></ul>
+<h3>4) แก้ไข</h3><pre>find /var/tmp -type f -mtime +7 -delete    # ลบไฟล์เก่า
+docker system prune                        # ล้าง Docker
+lsof +L1                                   # ไฟล์ที่ลบแล้วแต่ process ยังเปิดอยู่</pre>
+<div class="note warn">ตรวจสอบก่อนลบเสมอ — อย่ารัน <code>-delete</code> โดยไม่รัน <code>find</code> ดูผลก่อน</div>
+<h3>5) ป้องกัน</h3><ul><li>ตั้ง monitoring/alert ที่ IUse% &gt; 80%</li><li>ตอน format: <code>mkfs.ext4 -i 4096 /dev/vdb</code> (1 inode/4 KB) หรือ <code>-N จำนวน</code> สำหรับระบบไฟล์เล็กจำนวนมาก, หรือเลือก XFS</li></ul></div>
+<div class="card"><h2>🧪 Lab ฝึกมือ</h2>
+<details><summary>Lab 1: สังเกต hard link</summary><pre>cd /tmp; echo hi &gt; a; ln a b; ls -li a b; stat -c %h a
+rm a; cat b; ls -li b</pre><p>คำถาม: เลข inode ของ a และ b เหมือนกันหรือไม่? link count เปลี่ยนอย่างไรหลัง rm?</p></details>
+<details><summary>Lab 2: ตรวจ . และ ..</summary><pre>ls -id /root . ..; cd /root; ls -id . ..; ls -id /</pre><p>คำถาม: เลขตัวไหนซ้ำกัน และเพราะอะไร?</p></details>
+<details><summary>Lab 3: ดู fragmentation</summary><pre>dd if=/dev/zero of=/tmp/big bs=1M count=100
+sudo debugfs -R "stat &lt;$(ls -i /tmp/big | cut -d' ' -f1)&gt;" /dev/vda1 | tail -5</pre><p>คำถาม: ไฟล์นี้มีกี่ extent? (แก้ชื่ออุปกรณ์ให้ตรงกับระบบ: <code>df /tmp</code>)</p></details>
+<details><summary>Lab 4: จำลอง inode หมด (ใน loop device)</summary><pre>truncate -s 20M d.img; mkfs.ext4 -N 100 d.img
+mkdir m; sudo mount -o loop d.img m
+cd m; for i in $(seq 200); do sudo touch f$i || break; done
+df -i .; df -h .</pre><p>คำถาม: ทำไม touch ล้มเหลวทั้งที่พื้นที่ว่าง?</p></details></div></div>
+
+<div class="pane" id="p4"><div class="card"><h2>📋 Cheat Sheet</h2>
+<table><tr><th>งาน</th><th>คำสั่ง</th></tr>
+<tr><td>ดูการใช้ดิสก์ / inode</td><td><code>df -h</code> / <code>df -i</code></td></tr>
+<tr><td>เลข inode ของไฟล์</td><td><code>ls -i</code>, <code>stat</code></td></tr>
+<tr><td>Block size</td><td><code>blockdev --getbsz</code>, <code>stat -f</code>, <code>tune2fs -l</code></td></tr>
+<tr><td>อ่าน inode ตรงๆ</td><td><code>debugfs -R "stat &lt;N&gt;" dev</code></td></tr>
+<tr><td>ดู . และ ..</td><td><code>ls -ial dir</code></td></tr>
+<tr><td>หาไฟล์ที่เป็น hard link เดียวกัน</td><td><code>find / -xdev -inum N</code></td></tr>
+<tr><td>สร้าง hard / soft link</td><td><code>ln a b</code> / <code>ln -s a b</code></td></tr>
+<tr><td>format ให้ inode เยอะขึ้น</td><td><code>mkfs.ext4 -i 4096</code> / <code>-N n</code></td></tr></table>
+<h3>🧩 จุดสำคัญสำหรับสอบ / สัมภาษณ์</h3><ul><li>inode = metadata + ตำแหน่ง block, <b>ไม่มีชื่อไฟล์</b></li><li>1 ไฟล์ = 1 inode · hard link ใช้ inode ร่วมกัน</li><li>ext4: ≤ 2³² inode, ค่าเริ่มต้น 1 inode / 16 KB</li><li><code>df -i</code> คือคำสั่งแรกเมื่อเจอ "No space left" ที่ดิสก์ยังว่าง</li></ul></div></div>
+
+<div class="pane" id="p5"><div id="quiz"></div></div>
+<footer>Linux Foundation · บทที่ 19 · Inodes</footer></div>
+<script>
+const T=["📚 แนวคิด","⌨️ คำสั่ง","🔬 เจาะลึก","🛠️ แก้ปัญหา & Lab","📋 Cheat Sheet","✏️ Quiz 12 ข้อ"];
+const tb=document.getElementById('tabs');
+T.forEach((n,i)=>{const b=document.createElement('button');b.className='tab'+(i?'':' on');b.textContent=n;b.onclick=()=>{document.querySelectorAll('.tab').forEach((x,j)=>x.classList.toggle('on',i==j));document.querySelectorAll('.pane').forEach((x,j)=>x.classList.toggle('on',i==j))};tb.appendChild(b)});
+const Q=[
+["Inode ย่อมาจากอะไร?",["Input Node","Index Node","Internal Node","Indirect Node"],1,"Inode = Index Node โครงสร้างเก็บ metadata ของไฟล์"],
+["ข้อใด 'ไม่' ถูกเก็บอยู่ใน inode?",["Permission","ขนาดไฟล์","ชื่อไฟล์","Timestamps"],2,"ชื่อไฟล์เก็บใน directory entry ไม่ใช่ใน inode"],
+["ไฟล์ 1 ไฟล์ทั่วไปใช้กี่ inode?",["0","1","ขึ้นกับขนาด","1 ต่อ 4 KB"],1,"1 ไฟล์ = 1 inode ไม่ว่าจะใหญ่หรือเล็ก"],
+["df -h ยังว่าง แต่สร้างไฟล์ไม่ได้ (No space left on device) ควรเช็กอะไรต่อ?",["df -i","ls -a","free -m","uptime"],0,"ถ้า inode เต็ม (IUse% 100%) จะสร้างไฟล์ใหม่ไม่ได้แม้พื้นที่ว่าง"],
+["สถานการณ์ใดทำให้ inode เต็มก่อนพื้นที่ดิสก์?",["ไฟล์วิดีโอขนาดใหญ่","ไฟล์เล็กๆ จำนวนล้านไฟล์","สำรองข้อมูลเป็นไฟล์เดียว","ดิสก์ใหม่ที่ยังว่าง"],1,"ไฟล์เล็กจำนวนมากกิน inode เร็วกว่าที่กินพื้นที่"],
+["คำสั่งใดแสดงเลข inode ของไฟล์?",["ls -i","ls -n","ls -S","ls -h"],0,"-i = inode (ส่วน -n = UID/GID ตัวเลข)"],
+["ext4 รองรับจำนวน inode สูงสุดตามทฤษฎีเท่าไร?",["2¹⁶","2³²","2⁶⁴","ไม่จำกัด"],1,"2³² ≈ 4.3 พันล้าน"],
+["ใน /root ไฟล์ '..' มีเลข inode เดียวกับอะไร?",["/root","/","/home","/etc"],1,".. ชี้ไป parent ซึ่งคือ /"],
+["ลบไฟล์ต้นฉบับที่มี hard link อีกชื่อ ข้อมูลจะเป็นอย่างไร?",["สูญหายทันที","ยังอยู่ผ่านอีกชื่อ","กลายเป็น dangling","ย้ายไป lost+found"],1,"Hard link ใช้ inode เดียวกัน ข้อมูลหายเมื่อ link count = 0"],
+["คำสั่งใดอ่านข้อมูล inode หมายเลข 12 โดยตรง?",["debugfs -R \"stat <12>\" /dev/vda1","ls -i 12","df -i 12","blockdev 12"],0,"debugfs ใช้ <N> เพื่อระบุเลข inode"],
+["ใน debugfs 'EXTENTS' บอกอะไร?",["ชื่อ owner","ช่วงบล็อกที่ไฟล์ใช้ (ดู fragmentation)","จำนวน inode ว่าง","สิทธิ์ของไฟล์"],1,"Extent = ช่วงบล็อกต่อเนื่อง หลาย extent = ข้อมูลกระจัดกระจาย"],
+["ระบบจะเก็บไฟล์เล็กจำนวนมาก ควรทำอย่างไรตอน format?",["ใช้ mkfs.ext4 -i ให้ค่าน้อยลง (inode หนาแน่นขึ้น) หรือเลือก XFS","เพิ่ม RAM","ใช้ ls -a","ปิด journaling"],0,"-i กำหนด bytes-per-inode ยิ่งน้อย inode ยิ่งเยอะ"]];
+let sc=0,dn=0;const qz=document.getElementById('quiz');
+function build(){sc=0;dn=0;qz.innerHTML='';Q.forEach((q,i)=>{const d=document.createElement('div');d.className='card q';d.innerHTML='<div class="qt">'+(i+1)+'. '+q[0].replace(/</g,'&lt;')+'</div>';
+q[1].forEach((o,j)=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>{d.querySelectorAll('.opt').forEach((x,k)=>{x.disabled=true;if(k==q[2])x.classList.add('ok')});if(j==q[2])sc++;else b.classList.add('no');d.querySelector('.ex').style.display='block';if(++dn==Q.length)fin()};d.appendChild(b)});
+const e=document.createElement('div');e.className='ex';e.textContent='💡 '+q[3];d.appendChild(e);qz.appendChild(d)})}
+function fin(){const s=document.createElement('div');s.className='card score';s.innerHTML='<div class="n">'+sc+' / '+Q.length+'</div><p>'+(sc>=10?'🎉 พร้อมสอบ!':sc>=7?'👍 ดี ทบทวนข้อที่พลาดอีกนิด':'📖 ควรอ่านทบทวนอีกรอบ')+'</p>';const b=document.createElement('button');b.className='btn';b.textContent='🔄 ทำใหม่';b.onclick=build;s.appendChild(b);qz.appendChild(s);s.scrollIntoView({behavior:'smooth'})}
+build();
+</script></body></html>

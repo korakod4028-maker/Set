@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux Foundation 18 — Soft Link vs Hard Link</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0f1117;--s:#1a1d27;--s2:#222636;--s3:#2a2f44;--bd:#2e3349;--bd2:#3d4565;--tx:#e8eaf6;--tx2:#9ea3c0;--tx3:#6b7094;--ac:#7c83f5;--acb:rgba(124,131,245,.12);--acbd:rgba(124,131,245,.3);--gr:#1db87a;--grb:rgba(29,184,122,.1);--grbd:rgba(29,184,122,.3);--am:#f5a623;--amb:rgba(245,166,35,.1);--ambd:rgba(245,166,35,.3);--rd:#f56565;--rdb:rgba(245,101,101,.1);--rdbd:rgba(245,101,101,.3);--mono:'JetBrains Mono','Fira Code','Courier New',monospace;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans Thai',sans-serif}
+body{background:var(--bg);color:var(--tx);font-family:var(--sans);min-height:100vh;padding:24px 16px}
+.wrap{max-width:800px;margin:0 auto}
+.hero{background:var(--s);border:1px solid var(--bd);border-radius:16px;padding:26px;margin-bottom:18px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#1db87a,#7c83f5,#f56565)}
+.badge{display:inline-block;background:var(--acb);color:var(--ac);font-size:11px;font-weight:600;padding:3px 12px;border-radius:20px;margin-bottom:12px;border:1px solid var(--acbd)}
+.ht{font-size:25px;font-weight:700;margin-bottom:6px}
+.ht code{background:var(--acb);color:var(--ac);padding:2px 8px;border-radius:6px;font-family:var(--mono);font-size:20px}
+.hs{font-size:14px;color:var(--tx2)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{background:var(--s2);border:1px solid var(--bd);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--tx2)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;background:var(--s);padding:8px;border-radius:14px;border:1px solid var(--bd)}
+.tab{padding:8px 16px;border-radius:10px;border:none;background:transparent;color:var(--tx2);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--sans)}
+.tab.active{background:var(--ac);color:#fff}
+.tab:hover:not(.active){background:var(--s3);color:var(--tx)}
+.sec{display:none}.sec.show{display:block}
+.card{background:var(--s);border:1px solid var(--bd);border-radius:10px;padding:20px;margin-bottom:14px}
+.ct{font-size:12px;font-weight:600;color:var(--tx3);margin-bottom:14px}
+.lbl{font-size:12px;font-weight:600;color:var(--tx3);margin:18px 0 8px}
+.lbl:first-child{margin-top:0}
+p,li{font-size:13.5px;color:var(--tx2);line-height:1.75}
+p strong,li strong{color:var(--tx)}
+code{background:var(--s3);color:var(--ac);padding:1px 6px;border-radius:4px;font-family:var(--mono);font-size:12px}
+ul{padding-left:20px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.cols{grid-template-columns:1fr}.tab{padding:7px 11px;font-size:12px}}
+.soft{border-top:3px solid var(--ac)}.hard{border-top:3px solid var(--gr)}
+.soft h3{color:var(--ac)}.hard h3{color:var(--gr)}
+h3{font-size:15px;margin-bottom:8px}
+.info{background:var(--grb);border:1px solid var(--grbd);border-radius:8px;padding:12px 14px;margin-top:12px}.info p{color:var(--gr)}
+.warn{background:var(--amb);border:1px solid var(--ambd);border-radius:8px;padding:12px 14px;margin-top:12px}.warn p{color:var(--am)}
+.warn code,.info code{background:rgba(255,255,255,.08);color:inherit}
+.bad{background:var(--rdb);border:1px solid var(--rdbd);border-radius:8px;padding:12px 14px;margin-top:12px}.bad p{color:var(--rd)}
+.tblw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--s3);color:var(--tx2);font-size:12px;padding:9px 12px;text-align:left;border-bottom:1px solid var(--bd)}
+td{padding:9px 12px;border-bottom:1px solid var(--bd);color:var(--tx2);vertical-align:top;line-height:1.55}
+tr:last-child td{border-bottom:none}
+td:first-child{color:var(--tx);font-weight:500}
+.term{background:#0a0c12;border:1px solid var(--bd);border-radius:8px;padding:14px 16px;font-family:var(--mono);font-size:12.5px;color:#a8b4d8;overflow-x:auto;line-height:1.9;white-space:pre;margin:8px 0}
+.term .c{color:var(--tx3)}.term .p{color:var(--gr)}.term .e{color:var(--rd)}.term .h{color:var(--am)}
+.cmd{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--bd);align-items:flex-start}
+.cmd:last-child{border-bottom:none}
+.cmd>span:first-child{font-family:var(--mono);font-size:12.5px;background:var(--acb);color:var(--ac);padding:4px 10px;border-radius:6px;border:1px solid var(--acbd);flex-shrink:0}
+.cmd>span:last-child{font-size:13px;color:var(--tx2);line-height:1.6}
+/* simulator */
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{padding:8px 14px;border-radius:8px;border:1px solid var(--bd2);background:var(--s2);color:var(--tx);font-size:12.5px;font-family:var(--mono);cursor:pointer}
+.btn:hover{border-color:var(--ac);background:var(--s3)}
+.btn.rs{font-family:var(--sans);color:var(--tx2)}
+.nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.node{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;transition:all .35s;font-family:var(--mono);font-size:12px;color:var(--tx2)}
+.node b{color:var(--tx);display:block;margin-bottom:4px}
+.node.gone{opacity:.35;border-style:dashed}
+.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.nm{padding:2px 8px;border-radius:12px;font-size:11.5px;border:1px solid var(--grbd);background:var(--grb);color:var(--gr)}
+.nm.sl{border-color:var(--acbd);background:var(--acb);color:var(--ac)}
+.nm.br{border-color:var(--rdbd);background:var(--rdb);color:var(--rd);text-decoration:line-through}
+#msg{margin-top:10px;font-size:13px;color:var(--tx2);line-height:1.7;background:var(--s2);border-left:3px solid var(--ac);padding:10px 14px;border-radius:8px}
+/* flashcards */
+.fc{perspective:900px;height:150px;margin-bottom:12px;cursor:pointer}
+.fci{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.fc.flip .fci{transform:rotateY(180deg)}
+.fcf,.fcb{position:absolute;inset:0;backface-visibility:hidden;border-radius:10px;border:1px solid var(--bd);padding:18px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.6}
+.fcf{background:var(--s);color:var(--tx)}
+.fcb{background:var(--grb);border-color:var(--grbd);color:var(--gr);transform:rotateY(180deg)}
+.fnav{display:flex;align-items:center;gap:12px;justify-content:center;color:var(--tx3);font-size:13px}
+/* quiz */
+.qc{background:var(--s);border:1px solid var(--bd);border-radius:10px;padding:20px;margin-bottom:14px}
+.qn{font-size:12px;color:var(--tx3);margin-bottom:8px}
+.qt{font-size:15px;font-weight:500;margin-bottom:14px;line-height:1.6}
+.qo{display:flex;flex-direction:column;gap:7px}
+.opt{padding:11px 15px;border-radius:8px;border:1px solid var(--bd);background:var(--s2);color:var(--tx2);font-size:13px;font-family:var(--sans);cursor:pointer;text-align:left;line-height:1.5}
+.opt:hover:not(.dis){background:var(--s3);color:var(--tx)}
+.opt.ok{background:var(--grb);border-color:var(--grbd);color:var(--gr)}
+.opt.no{background:var(--rdb);border-color:var(--rdbd);color:var(--rd)}
+.opt.dis{cursor:default}
+.ex{display:none;margin-top:12px;font-size:13px;color:var(--tx2);line-height:1.7;background:var(--s2);padding:12px 14px;border-radius:8px;border-left:3px solid var(--ac)}
+.ex.show{display:block}
+#score{display:none;background:var(--s);border:1px solid var(--bd);border-radius:10px;padding:18px 20px;margin-bottom:16px}
+.sl2{font-size:15px;font-weight:600;margin-bottom:8px}
+.sb{height:6px;background:var(--s3);border-radius:3px;overflow:hidden}
+.sf{height:100%;background:var(--gr);transition:width .5s;width:0}
+footer{text-align:center;font-size:12px;color:var(--tx3);margin-top:28px;padding-top:20px;border-top:1px solid var(--bd)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <div class="badge">Linux Foundation</div>
+  <div class="ht">Module 18 — <code>ln</code> Soft Link vs Hard Link</div>
+  <div class="hs">คู่มือทบทวนฉบับสมบูรณ์ พร้อมแล็บจำลองและแบบทดสอบ · Cloud Engineer Edition</div>
+  <div class="chips"><span class="chip">🧠 Inode Concept</span><span class="chip">🧪 Interactive Lab</span><span class="chip">🛠 Real-world &amp; Troubleshooting</span><span class="chip">🃏 Flashcards 10 ใบ</span><span class="chip">✏️ Quiz 12 ข้อ</span></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('c1',this)">📘 เนื้อหา</button>
+  <button class="tab" onclick="showTab('c2',this)">🧪 Lab จำลอง</button>
+  <button class="tab" onclick="showTab('c3',this)">🛠 งานจริง</button>
+  <button class="tab" onclick="showTab('c4',this)">🃏 Flashcards</button>
+  <button class="tab" onclick="showTab('c5',this)">📋 Cheat Sheet</button>
+  <button class="tab" onclick="showTab('c6',this)">✏️ Quiz</button>
+</div>
+
+<!-- CONTENT -->
+<div id="c1" class="sec show">
+  <div class="lbl">แนวคิดพื้นฐาน — ต้องเข้าใจ "ชื่อไฟล์" กับ "Inode" ก่อน</div>
+  <div class="card">
+    <p>ใน Linux <strong>ชื่อไฟล์ไม่ใช่ตัวไฟล์</strong> ชื่อเป็นเพียงรายการใน Directory ที่ชี้ไปหา <strong>Inode</strong> (ที่เก็บ metadata เช่น owner, permission, ขนาด, ตำแหน่ง block ข้อมูล) ดังนั้นไฟล์หนึ่งไฟล์มี "ชื่อ" ได้หลายชื่อ นั่นคือ Hard Link</p>
+    <div class="term"><span class="c"># ชื่อ (directory entry)  →  inode  →  data blocks</span>
+orig.txt ─┐
+          ├──► inode 1001 ──► data   <span class="p">(Hard Link: 2 ชื่อ, link count = 2)</span>
+hard.txt ─┘
+soft.txt ──► inode 2001 ──► "orig.txt"  <span class="c">(Soft Link: inode ของตัวเอง เก็บแค่ path)</span></div>
+  </div>
+
+  <div class="cols">
+    <div class="card soft"><h3>🔗 Soft Link (Symlink)</h3><ul>
+      <li>เหมือน <strong>Shortcut</strong> ใน Windows</li>
+      <li>มี Inode ของตัวเอง เก็บ <strong>path</strong> ของปลายทาง</li>
+      <li>ลบ/ย้าย/เปลี่ยนชื่อต้นทาง → <strong>Broken Link</strong> (dangling)</li>
+      <li>ข้าม File System / Partition ได้</li>
+      <li>ใช้กับ Directory ได้</li>
+      <li>ชี้ไปยัง path ที่ยังไม่มีอยู่ได้</li></ul></div>
+    <div class="card hard"><h3>🧷 Hard Link</h3><ul>
+      <li>เป็น <strong>ชื่ออีกชื่อ</strong> ของ Inode เดียวกัน (ไม่มี "ต้นฉบับ" กับ "สำเนา" ทุกชื่อเท่าเทียมกัน)</li>
+      <li>ลบหรือย้ายชื่อใดชื่อหนึ่ง ชื่อที่เหลือยังใช้ได้</li>
+      <li>ข้อมูลถูกลบจริงเมื่อ <strong>link count = 0</strong> และไม่มี process เปิดไฟล์ค้างอยู่</li>
+      <li>ข้าม File System ไม่ได้</li>
+      <li>ใช้กับ Directory ไม่ได้ (โดย user ทั่วไป)</li></ul></div>
+  </div>
+
+  <div class="lbl">ตารางเปรียบเทียบ</div>
+  <div class="card tblw"><table>
+    <tr><th>คุณสมบัติ</th><th>Soft Link</th><th>Hard Link</th></tr>
+    <tr><td>เลข Inode</td><td>คนละตัวกับต้นทาง</td><td>ตัวเดียวกันกับต้นทาง</td></tr>
+    <tr><td>ชนิดไฟล์ใน <code>ls -l</code></td><td>ขึ้นต้น <code>l</code> แสดง <code>-&gt; target</code></td><td>ขึ้นต้น <code>-</code> (regular file)</td></tr>
+    <tr><td>ลบต้นทาง</td><td>พัง (Broken)</td><td>ใช้ได้ปกติ</td></tr>
+    <tr><td>ย้าย/เปลี่ยนชื่อต้นทาง</td><td>พัง</td><td>ไม่กระทบ</td></tr>
+    <tr><td>สร้างไฟล์ชื่อเดิมกลับมาใหม่</td><td>กลับมาใช้ได้ทันที (ชี้ตาม path)</td><td>เป็นคนละไฟล์ (Inode ใหม่)</td></tr>
+    <tr><td>แก้ไขเนื้อหา</td><td>เห็นตรงกัน</td><td>เห็นตรงกัน <strong>ถ้าแก้ in-place</strong> (ดูหัวข้อ Gotcha)</td></tr>
+    <tr><td>Permission / Owner</td><td>ตัว link เอง <code>lrwxrwxrwx</code> ไม่มีผล ใช้ของปลายทาง</td><td>ใช้ร่วมกัน (อยู่ใน Inode)</td></tr>
+    <tr><td>ข้าม Partition</td><td>ได้</td><td>ไม่ได้ (EXDEV)</td></tr>
+    <tr><td>ใช้กับ Directory</td><td>ได้</td><td>ไม่ได้</td></tr>
+    <tr><td>ขนาดของ link</td><td>= จำนวนตัวอักษรของ path ปลายทาง</td><td>= ขนาดไฟล์จริง (ใช้พื้นที่ข้อมูลร่วมกัน)</td></tr>
+  </table></div>
+
+  <div class="lbl">ข้อควรจำเกี่ยวกับ stat</div>
+  <div class="card">
+    <div class="term"><span class="c">$ stat orig.txt hard.txt | grep -E 'File|Inode|Links'</span>
+  File: orig.txt     <span class="c">Inode: 1001</span>   <span class="h">Links: 2</span>
+  File: hard.txt     <span class="c">Inode: 1001</span>   <span class="h">Links: 2</span>
+<span class="c">$ stat soft.txt</span>   <span class="c"># Size: 8  (ยาวเท่า "orig.txt")  Inode: 2001  Links: 1</span></div>
+  </div>
+
+  <div class="lbl">⚠️ จุดที่เนื้อหาต้นฉบับยังขาด / ต้องระวัง (Gotchas)</div>
+  <div class="card">
+    <div class="warn"><p><strong>1) Editor บางตัวทำลาย Hard Link</strong> — <code>vim</code>, <code>sed -i</code>, <code>nano</code> (บางโหมด) เขียนไฟล์ใหม่แล้ว rename ทับ ได้ Inode ใหม่ ทำให้ 2 ชื่อกลายเป็นคนละไฟล์ ส่วน <code>echo &gt;&gt;</code> หรือ <code>&gt;</code> แก้ใน Inode เดิม จึงยังเชื่อมกัน (ลองในแท็บ Lab)</p></div>
+    <div class="warn"><p><strong>2) <code>rm</code> คือ unlink</strong> — แค่ลบ "ชื่อ" แล้วลด link count ถ้ายังมี process เปิดไฟล์ค้างอยู่ พื้นที่จะยังไม่คืนจนกว่าจะปิด (เจอบ่อยตอน disk เต็มแต่หาไฟล์ไม่เจอ ใช้ <code>lsof +L1</code>)</p></div>
+    <div class="warn"><p><strong>3) Relative symlink</strong> — path ใน link ถูกตีความ <strong>เทียบกับตำแหน่งของ link เอง</strong> ไม่ใช่ตำแหน่งที่รันคำสั่ง <code>ln -s file ../x/link</code> จึงพังง่าย ให้ระบุ absolute path หรือ <code>cd</code> ไปก่อนสร้าง</p></div>
+    <div class="warn"><p><strong>4) Hard link กับ Directory</strong> — ห้ามเพราะกัน loop แต่ <code>.</code> และ <code>..</code> เป็น hard link ที่ kernel สร้างเอง จึงเห็น link count ของ directory ≥ 2</p></div>
+    <div class="warn"><p><strong>5) Permission</strong> — <code>chmod</code> บน symlink ไปแก้ที่ปลายทาง และ hard link ใช้ owner/mode เดียวกันทั้งหมด kernel ใหม่ ๆ มี <code>fs.protected_hardlinks=1</code> กัน user สร้าง hard link ไปยังไฟล์ที่ตัวเองไม่มีสิทธิ์เขียน</p></div>
+  </div>
+</div>
+
+<!-- SIM LAB -->
+<div id="c2" class="sec">
+  <div class="card">
+    <div class="ct">🧪 แล็บจำลอง — กดปุ่มแล้วดูว่าชื่อไหนรอด ชื่อไหนพัง</div>
+    <p>เริ่มต้นมี <code>orig.txt</code> (Inode 1001) + Hard Link <code>hard.txt</code> + Soft Link <code>soft.txt → orig.txt</code></p>
+    <div class="btns">
+      <button class="btn" onclick="act('append')">echo x &gt;&gt; orig.txt</button>
+      <button class="btn" onclick="act('sed')">sed -i (เขียนไฟล์ใหม่)</button>
+      <button class="btn" onclick="act('mv')">mv orig.txt moved.txt</button>
+      <button class="btn" onclick="act('rm')">rm orig.txt</button>
+      <button class="btn" onclick="act('re')">สร้าง orig.txt ใหม่</button>
+      <button class="btn rs" onclick="act('reset')">↺ Reset</button>
+    </div>
+    <div class="nodes" id="nodes"></div>
+    <div class="term" id="ls"></div>
+    <div id="msg">กดปุ่มด้านบนเพื่อเริ่มทดลอง</div>
+  </div>
+  <div class="card">
+    <div class="ct">ทำซ้ำบนเครื่องจริง</div>
+<div class="term"><span class="c">$ mkdir ~/lab &amp;&amp; cd ~/lab &amp;&amp; echo "v1" &gt; orig.txt</span>
+<span class="c">$ ln orig.txt hard.txt          </span><span class="c"># hard link</span>
+<span class="c">$ ln -s orig.txt soft.txt       </span><span class="c"># soft link</span>
+$ ls -li
+<span class="h">1001</span> -rw-r--r-- <span class="h">2</span> me me 3 Nov 29 orig.txt
+<span class="h">1001</span> -rw-r--r-- <span class="h">2</span> me me 3 Nov 29 hard.txt
+2001 lrwxrwxrwx 1 me me 8 Nov 29 soft.txt -&gt; orig.txt
+$ rm orig.txt
+$ cat hard.txt   <span class="p">v1</span>
+$ cat soft.txt   <span class="e">cat: soft.txt: No such file or directory</span>
+$ echo "v2" &gt; orig.txt &amp;&amp; cat soft.txt   <span class="p">v2</span> <span class="c"># soft กลับมา</span>
+$ cat hard.txt   <span class="p">v1</span> <span class="c"># hard เป็นคนละไฟล์แล้ว</span>
+<span class="c"># ทดสอบข้อจำกัด</span>
+$ ln /etc hardetc        <span class="e">ln: /etc: hard link not allowed for directory</span>
+$ ln /tmp/x /home/me/x   <span class="e">ln: Invalid cross-device link</span> <span class="c"># ถ้าคนละ FS</span></div>
+  </div>
+</div>
+
+<!-- REAL WORLD -->
+<div id="c3" class="sec">
+  <div class="lbl">ใช้จริงในงาน Cloud / DevOps</div>
+  <div class="card tblw"><table>
+    <tr><th>ตัวอย่าง</th><th>ชนิด</th><th>ทำไมถึงใช้</th></tr>
+    <tr><td><code>/etc/alternatives/java</code></td><td>Soft</td><td>สลับเวอร์ชันโปรแกรม (<code>update-alternatives</code>) เปลี่ยนแค่ปลายทาง</td></tr>
+    <tr><td>nginx <code>sites-enabled/</code></td><td>Soft</td><td>เปิด/ปิดเว็บ โดย link/unlink จาก <code>sites-available/</code></td></tr>
+    <tr><td><code>/opt/app/current → releases/v42</code></td><td>Soft</td><td>Deploy แบบ atomic switch และ rollback ทันที</td></tr>
+    <tr><td><code>systemctl enable</code></td><td>Soft</td><td>สร้าง symlink ใน <code>/etc/systemd/system/*.wants/</code></td></tr>
+    <tr><td>Backup แบบ snapshot (rsnapshot, <code>rsync --link-dest</code>)</td><td>Hard</td><td>ไฟล์ที่ไม่เปลี่ยนใช้ Inode เดิม ประหยัดพื้นที่มาก</td></tr>
+    <tr><td><code>/bin/gzip</code>, <code>gunzip</code>, busybox applets</td><td>Hard</td><td>ไฟล์ binary เดียว หลายชื่อคำสั่ง</td></tr>
+    <tr><td>Kubernetes ConfigMap volume</td><td>Soft</td><td>ใช้ symlink สลับข้อมูล atomically เวลา config อัปเดต</td></tr>
+  </table></div>
+
+  <div class="lbl">Troubleshooting</div>
+  <div class="card">
+    <div class="cmd"><span>find / -xtype l</span><span>หา <strong>broken symlink</strong> (เพิ่ม <code>-xdev</code> กันข้าม FS)</span></div>
+    <div class="cmd"><span>find / -samefile f</span><span>หาทุกชื่อของ Inode เดียวกับ <code>f</code> (หรือ <code>find / -inum 1001</code>)</span></div>
+    <div class="cmd"><span>find . -type f -links +1</span><span>หาไฟล์ที่มี hard link มากกว่า 1 ชื่อ</span></div>
+    <div class="cmd"><span>readlink -f soft.txt</span><span>แกะ symlink จนได้ <strong>absolute path จริง</strong> (ใช้ในสคริปต์)</span></div>
+    <div class="cmd"><span>lsof +L1</span><span>หาไฟล์ที่ถูก unlink แล้วแต่ process ยังเปิดค้าง กินดิสก์อยู่</span></div>
+    <div class="cmd"><span>du / rsync -H / tar</span><span><code>du</code> นับ hard link ครั้งเดียว · <code>rsync -H</code> ต้องใส่จึงจะรักษา hard link · <code>tar</code> เก็บ hard link ไว้ให้โดยปริยาย</span></div>
+  </div>
+  <div class="bad"><p><strong>ระวัง:</strong> <code>rm -rf link/</code> (มี / ท้ายชื่อ symlink ที่ชี้ directory) อาจลบข้อมูล<strong>ข้างใน</strong>ปลายทางแทนที่จะลบแค่ link ให้ใช้ <code>rm link</code> หรือ <code>unlink link</code></p></div>
+  <div class="info"><p><strong>ข้อสอบ/สัมภาษณ์:</strong> "ทำไม hard link ข้าม partition ไม่ได้?" → เพราะเลข Inode ใช้ได้เฉพาะภายใน File System เดียว ส่วน soft link เก็บ path จึงข้ามได้ ("ต้องการข้าม FS ใช้ symlink หรือ bind mount")</p></div>
+</div>
+
+<!-- FLASHCARDS -->
+<div id="c4" class="sec">
+  <div class="card"><div class="ct">คลิกการ์ดเพื่อพลิกดูคำตอบ</div>
+    <div class="fc" id="fc" onclick="this.classList.toggle('flip')"><div class="fci"><div class="fcf" id="ff"></div><div class="fcb" id="fb"></div></div></div>
+    <div class="fnav"><button class="btn rs" onclick="fnav(-1)">◀ ก่อนหน้า</button><span id="fn"></span><button class="btn rs" onclick="fnav(1)">ถัดไป ▶</button></div>
+  </div>
+</div>
+
+<!-- CHEAT SHEET -->
+<div id="c5" class="sec">
+  <div class="card"><div class="ct">คำสั่งสร้างและตรวจสอบ</div>
+    <div class="cmd"><span>ln src dst</span><span>สร้าง <strong>Hard Link</strong></span></div>
+    <div class="cmd"><span>ln -s target link</span><span>สร้าง <strong>Soft Link</strong> (ลำดับ: <em>ปลายทาง</em> ก่อน, <em>ชื่อ link</em> ตามหลัง)</span></div>
+    <div class="cmd"><span>ln -sf / ln -sfn</span><span>ทับ link เดิม · <code>-n</code> ไม่ตาม symlink ที่ชี้ directory (ใช้กับ <code>current</code> release)</span></div>
+    <div class="cmd"><span>ls -li</span><span>ดู Inode (คอลัมน์ 1) และ link count (คอลัมน์ 3)</span></div>
+    <div class="cmd"><span>stat file</span><span>ดู Inode, Links, Size, ชนิดไฟล์</span></div>
+    <div class="cmd"><span>readlink / readlink -f</span><span>ดูปลายทาง / แกะเป็น absolute path</span></div>
+    <div class="cmd"><span>unlink name</span><span>ลบชื่อเดียว (ปลอดภัยกับ symlink)</span></div>
+  </div>
+  <div class="card"><div class="ct">กฎจำ 5 ข้อ</div><ul>
+    <li><strong>Soft = path</strong> (พังเมื่อ path หาย) · <strong>Hard = inode</strong> (พังไม่ได้ตราบที่ยังมีชื่อเหลือ)</li>
+    <li>ข้อมูลหายจริงเมื่อ <strong>link count = 0</strong> + ไม่มีใครเปิดค้าง</li>
+    <li>Hard link: <strong>ไม่ข้าม FS ไม่ใช้กับ directory</strong></li>
+    <li>แก้แบบ in-place (<code>&gt;&gt;</code>) → ยังเชื่อมกัน · แก้แบบ replace (<code>sed -i</code>, vim) → หลุดจากกัน</li>
+    <li>Symlink แบบ relative เทียบกับตำแหน่ง <strong>ของ link</strong></li></ul></div>
+</div>
+
+<!-- QUIZ -->
+<div id="c6" class="sec">
+  <div id="score"><div class="sl2" id="sl"></div><div class="sb"><div class="sf" id="sf"></div></div><p id="ss" style="margin-top:8px"></p></div>
+  <div id="qz"></div>
+  <button class="btn rs" onclick="resetQuiz()">↺ ทำใหม่</button>
+</div>
+
+<footer>Linux Foundation · Module 18 · Soft Link vs Hard Link</footer>
+</div>
+
+<script>
+function showTab(id,el){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('show'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById(id).classList.add('show');el.classList.add('active')}
+
+/* ---- Simulator ---- */
+let S;
+function init(){S={files:{'orig.txt':1001,'hard.txt':1001},ino:{1001:'v1'},sym:'orig.txt',next:1002};render('กดปุ่มด้านบนเพื่อเริ่มทดลอง')}
+function render(m){
+  const byIno={};
+  for(const [n,i] of Object.entries(S.files))(byIno[i]=byIno[i]||[]).push(n);
+  const broken=!(S.sym in S.files);
+  let h='';
+  for(const i in S.ino){h+=`<div class="node"><b>Inode ${i}</b>data: "${S.ino[i]}"<br>link count: ${byIno[i].length}<div class="names">${byIno[i].map(n=>`<span class="nm">${n}</span>`).join('')}</div></div>`}
+  h+=`<div class="node"><b>Inode 2001 (symlink)</b>path: "${S.sym}"<div class="names"><span class="nm ${broken?'br':'sl'}">soft.txt</span></div>${broken?'<br><span style="color:var(--rd)">⚠ dangling</span>':''}</div>`;
+  document.getElementById('nodes').innerHTML=h;
+  let l='<span class="c">$ ls -li</span>\n';
+  for(const [n,i] of Object.entries(S.files))l+=`${i} -rw-r--r-- ${byIno[i].length} me me ${S.ino[i].length} ${n}\n`;
+  l+=`2001 lrwxrwxrwx 1 me me ${S.sym.length} soft.txt -> ${S.sym}\n`;
+  const c=n=>n in S.files?`<span class="p">${S.ino[S.files[n]]}</span>`:'<span class="e">No such file or directory</span>';
+  l+=`<span class="c">$ cat hard.txt</span> ${c('hard.txt')}\n<span class="c">$ cat soft.txt</span> ${S.sym in S.files?`<span class="p">${S.ino[S.files[S.sym]]}</span>`:'<span class="e">No such file or directory</span>'}`;
+  document.getElementById('ls').innerHTML=l;
+  document.getElementById('msg').textContent=m;
+}
+function act(a){
+  if(a==='reset')return init();
+  const has='orig.txt' in S.files;
+  const drop=n=>{const i=S.files[n];delete S.files[n];if(!Object.values(S.files).includes(i))delete S.ino[i]};
+  if(a==='append'){if(!has)return render('ไม่มี orig.txt ให้แก้ ลองสร้างใหม่ก่อน');S.ino[S.files['orig.txt']]+='+x';render('แก้ใน Inode เดิม (in-place) → hard.txt และ soft.txt เห็นข้อมูลใหม่ตรงกันหมด')}
+  if(a==='sed'){if(!has)return render('ไม่มี orig.txt ให้แก้');const old=S.files['orig.txt'];const nd=S.ino[old]+'*';drop('orig.txt');S.ino[S.next]=nd;S.files['orig.txt']=S.next++;render('sed -i เขียนไฟล์ชั่วคราวแล้ว rename ทับ → orig.txt ได้ Inode ใหม่ hard.txt หลุดไปถือ Inode เก่า (Hard Link ถูกทำลาย!) แต่ soft.txt ยังตาม path ไปเจอไฟล์ใหม่')}
+  if(a==='mv'){if(!has)return render('ไม่มี orig.txt ให้ย้าย');S.files['moved.txt']=S.files['orig.txt'];delete S.files['orig.txt'];render('ย้ายชื่อ: Inode เดิมไม่เปลี่ยน hard.txt ปกติ แต่ soft.txt ชี้ path "orig.txt" ที่ไม่มีแล้ว → Broken')}
+  if(a==='rm'){if(!has)return render('ไม่มี orig.txt ให้ลบ');drop('orig.txt');render('rm = ลบแค่ "ชื่อ" link count ลดลง ข้อมูลยังอยู่เพราะ hard.txt ถือ Inode ไว้ · soft.txt กลายเป็น Broken Link')}
+  if(a==='re'){if(has)return render('orig.txt มีอยู่แล้ว ลองลบก่อน');S.ino[S.next]='new';S.files['orig.txt']=S.next++;render('ไฟล์ใหม่ได้ Inode ใหม่ → soft.txt กลับมาใช้ได้ทันที (ตาม path) แต่ hard.txt เป็นคนละไฟล์กับ orig.txt แล้ว')}
+}
+init();
+
+/* ---- Flashcards ---- */
+const cards=[
+["Hard Link คืออะไรในระดับ File System?","ชื่อ (directory entry) อีกชื่อหนึ่งที่ชี้ไปยัง Inode เดียวกัน ไม่ใช่สำเนาข้อมูล"],
+["Soft Link เก็บอะไรไว้ใน Inode ของมัน?","เก็บ path (ข้อความ) ของปลายทาง ขนาดไฟล์ = จำนวนตัวอักษรของ path"],
+["ข้อมูลของไฟล์ถูกลบจริงเมื่อไร?","เมื่อ link count = 0 และไม่มี process เปิดไฟล์นั้นค้างอยู่"],
+["ทำไม Hard Link ข้าม Partition ไม่ได้?","เลข Inode มีความหมายเฉพาะในแต่ละ File System (error: Invalid cross-device link)"],
+["ทำไมห้ามทำ Hard Link ให้ Directory?","กัน loop ในโครงสร้างต้นไม้ของ File System ทำให้ find/du/fsck วนไม่รู้จบ"],
+["สร้าง orig.txt ใหม่หลังลบ Soft/Hard จะเป็นอย่างไร?","Soft: กลับมาใช้ได้ (ตาม path) · Hard: เป็นคนละไฟล์ (Inode ใหม่)"],
+["คำสั่งหา broken symlink?","find / -xtype l  (หรือ find -L . -type l)"],
+["คำสั่งหาทุกชื่อของไฟล์ที่เป็น Inode เดียวกัน?","find / -samefile file  หรือ  find / -inum <เลข inode>"],
+["sed -i / vim ทำอะไรกับ Hard Link?","เขียนไฟล์ใหม่แล้ว rename ทับ ได้ Inode ใหม่ → Hard Link หลุดจากกัน"],
+["ln -s ใส่ argument อย่างไร?","ln -s <ปลายทาง> <ชื่อ link>  (ปลายทางก่อน) · relative path เทียบกับตำแหน่งของ link"]
+];
+let fi=0;
+function fshow(){const f=document.getElementById('fc');f.classList.remove('flip');document.getElementById('ff').textContent=cards[fi][0];document.getElementById('fb').textContent=cards[fi][1];document.getElementById('fn').textContent=(fi+1)+' / '+cards.length}
+function fnav(d){fi=(fi+d+cards.length)%cards.length;fshow()}
+fshow();
+
+/* ---- Quiz ---- */
+const Q=[
+{q:"เลข Inode ของ Hard Link เทียบกับไฟล์ต้นทางเป็นอย่างไร?",o:["ต่างกัน","เหมือนกันทุกประการ","ต่างกันแต่ชี้ block เดียวกัน","ขึ้นกับ filesystem"],a:1,e:"Hard Link คือชื่ออีกชื่อของ Inode เดียวกัน จึงเลขเดียวกัน และ link count เพิ่มขึ้น"},
+{q:"ลบไฟล์ต้นทางแล้ว Soft Link เป็นอย่างไร?",o:["ยังใช้ได้","กลายเป็น Broken Link","ถูกลบอัตโนมัติ","กลายเป็น Hard Link"],a:1,e:"Soft Link เก็บ path ไม่ใช่ข้อมูล เมื่อ path ไม่มีปลายทาง จะ dangling"},
+{q:"stat แสดง 'Links: 3' กับไฟล์ปกติหมายความว่า?",o:["มี symlink ชี้มา 3 ตัว","มี 3 ชื่อ (directory entry) ใน Inode นี้","ไฟล์ใหญ่ 3 block","ถูกเปิดโดย 3 process"],a:1,e:"Links = hard link count ไม่นับ symlink (symlink ไม่เพิ่ม link count ของปลายทาง)"},
+{q:"คำสั่งใดสร้าง Soft Link ชื่อ soft ชี้ไป orig?",o:["ln soft orig","ln orig soft","ln -s orig soft","ln -s soft orig"],a:2,e:"ln -s <ปลายทาง> <ชื่อ link> ส่วน ln ไม่มี -s คือ Hard Link"},
+{q:"/data เป็นคนละ partition กับ /home คำสั่ง ln /data/f /home/f จะเกิดอะไร?",o:["สำเร็จ","Invalid cross-device link","สร้าง symlink อัตโนมัติ","สำเร็จแต่ช้า"],a:1,e:"Inode อยู่ได้เฉพาะภายใน File System เดียว (EXDEV) ถ้าต้องข้าม FS ใช้ ln -s"},
+{q:"รัน rm orig.txt แล้ว cat hard.txt ได้ผลอย่างไร?",o:["No such file","เห็นข้อมูลปกติ","ได้ไฟล์ว่าง","Permission denied"],a:1,e:"rm ลบเฉพาะชื่อ link count ลดจาก 2 เป็น 1 ข้อมูลยังอยู่"},
+{q:"สร้าง orig.txt ใหม่หลังลบ ผลกับ soft.txt และ hard.txt?",o:["ทั้งคู่ใช้ได้และเห็นข้อมูลใหม่","soft เห็นไฟล์ใหม่ / hard ยังเป็นข้อมูลเก่า","soft พัง / hard เห็นไฟล์ใหม่","ทั้งคู่พัง"],a:1,e:"Soft ตาม path จึงเจอไฟล์ใหม่ ส่วน Hard ถือ Inode เดิมซึ่งเป็นคนละไฟล์แล้ว"},
+{q:"orig.txt กับ hard.txt เป็น Hard Link กัน หลังรัน sed -i 's/a/b/' orig.txt จะเป็นอย่างไร?",o:["hard.txt เปลี่ยนตาม","hard.txt ยังเป็นข้อมูลเก่า (Inode แยกกันแล้ว)","hard.txt ถูกลบ","sed แจ้ง error"],a:1,e:"sed -i สร้างไฟล์ใหม่แล้ว rename ทับ ได้ Inode ใหม่ → Hard Link หลุด (ต่างจาก echo >> ที่แก้ in-place)"},
+{q:"ดิสก์เต็ม แต่ du หาไฟล์ใหญ่ไม่เจอ ควรตรวจอะไรเป็นอันดับแรก?",o:["find -xtype l","lsof +L1","ln -s","stat /"],a:1,e:"ไฟล์ที่ถูก rm แล้วแต่ process ยังเปิดค้าง (เช่น log) ยังกินพื้นที่ lsof +L1 จะแสดงรายการเหล่านี้"},
+{q:"deploy แบบ /opt/app/current ชี้ไป releases/vNN ทำไมนิยมใช้ Soft Link?",o:["ประหยัดดิสก์กว่า","สลับ/rollback ได้ทันทีโดยเปลี่ยนปลายทาง","เร็วกว่า Hard Link","ปลอดภัยกว่าในการเขียนไฟล์"],a:1,e:"เปลี่ยนปลายทางด้วย ln -sfn เป็น operation เล็ก ๆ ทำ rollback ได้ทันที และใช้กับ Directory ได้ (Hard Link ทำไม่ได้)"},
+{q:"ข้อใดเป็นจริงเกี่ยวกับ permission ของ Hard Link?",o:["แต่ละชื่อมี permission ต่างกันได้","ใช้ร่วมกัน เพราะอยู่ใน Inode เดียวกัน","ใช้ umask ของคนสร้าง link","ไม่มี permission"],a:1,e:"chmod/chown ผ่านชื่อใดชื่อหนึ่งมีผลกับทุกชื่อ เพราะ metadata อยู่ใน Inode"},
+{q:"ls -l แสดงบรรทัดขึ้นต้นด้วยตัวอักษรใดสำหรับ Soft Link?",o:["-","d","l","s"],a:2,e:"l = symbolic link ส่วน - คือ regular file (รวม Hard Link) และ d คือ directory"}
+];
+let ans={},ok=0;
+function build(){const c=document.getElementById('qz');c.innerHTML='';Q.forEach((q,i)=>{const d=document.createElement('div');d.className='qc';d.innerHTML=`<div class="qn">ข้อที่ ${i+1} จาก ${Q.length}</div><div class="qt">${q.q}</div><div class="qo">${q.o.map((o,j)=>`<button class="opt" id="o${i}_${j}" onclick="pick(${i},${j})">${o}</button>`).join('')}</div><div class="ex" id="x${i}">💡 ${q.e}</div>`;c.appendChild(d)})}
+function pick(i,j){if(ans[i]!==undefined)return;ans[i]=j;const q=Q[i];q.o.forEach((_,k)=>{const b=document.getElementById(`o${i}_${k}`);b.classList.add('dis');if(k===q.a)b.classList.add('ok');else if(k===j)b.classList.add('no')});document.getElementById('x'+i).classList.add('show');if(j===q.a)ok++;sc()}
+function sc(){const t=Object.keys(ans).length,p=Math.round(ok/t*100);document.getElementById('score').style.display='block';document.getElementById('sl').textContent=`คะแนน: ${ok} / ${t} ข้อ`;document.getElementById('sf').style.width=p+'%';document.getElementById('ss').textContent=t<Q.length?`ตอบไปแล้ว ${t} จาก ${Q.length} ข้อ`:(p>=90?'ยอดเยี่ยม! พร้อมสำหรับงาน Cloud Engineer 🎯':p>=70?'ดีมาก ทบทวนข้อที่ผิดแล้วลุยต่อ 👍':'ทบทวนเนื้อหาและลองแล็บอีกรอบ 💪')}
+function resetQuiz(){ans={};ok=0;document.getElementById('score').style.display='none';build()}
+build();
+</script>
+</body>
+</html>

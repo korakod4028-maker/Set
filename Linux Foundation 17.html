@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Linux Foundation 17</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{color-scheme:dark;--bg:#0f1117;--s:#1a1d27;--s2:#222636;--s3:#2a2f44;--bd:#2e3349;--t:#e8eaf6;--t2:#9ea3c0;--t3:#6b7094;--ac:#7c83f5;--acb:rgba(124,131,245,.12);--acbd:rgba(124,131,245,.3);--g:#1db87a;--gb:rgba(29,184,122,.1);--gbd:rgba(29,184,122,.3);--a:#f5a623;--ab:rgba(245,166,35,.1);--abd:rgba(245,166,35,.3);--r:#f56565;--rb:rgba(245,101,101,.1);--rbd:rgba(245,101,101,.3);--mono:'JetBrains Mono','Fira Code','Courier New',monospace;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans Thai',sans-serif}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:var(--bg);color:var(--t);font-family:var(--sans);padding:20px 14px;line-height:1.6}
+.wrap{max-width:780px;margin:0 auto}
+.hero{background:var(--s);border:1px solid var(--bd);border-radius:16px;padding:24px;margin-bottom:16px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#1db87a,#7c83f5,#f56565)}
+.badge{display:inline-block;background:var(--acb);color:var(--ac);font-size:11px;font-weight:600;padding:3px 12px;border-radius:20px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:10px;border:1px solid var(--acbd)}
+h1{font-size:25px;letter-spacing:-.3px}
+h1 code{background:var(--acb);color:var(--ac);padding:2px 8px;border-radius:6px;font-family:var(--mono);font-size:21px}
+.sub{font-size:14px;color:var(--t2);margin-top:4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{background:var(--s2);border:1px solid var(--bd);border-radius:20px;padding:3px 12px;font-size:12px;color:var(--t2)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:16px;background:var(--s);padding:8px;border-radius:14px;border:1px solid var(--bd)}
+.tab{padding:8px 14px;border-radius:10px;border:0;background:transparent;color:var(--t2);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--sans);white-space:nowrap}
+.tab.on{background:var(--ac);color:#fff}
+.sec{display:none}.sec.show{display:block}
+.card{background:var(--s);border:1px solid var(--bd);border-radius:10px;padding:18px;margin-bottom:12px}
+.ct{font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:12px}
+p,li{font-size:13.5px;color:var(--t2)}
+p+p{margin-top:8px}
+strong{color:var(--t);font-weight:600}
+code{font-family:var(--mono);background:var(--s3);color:var(--ac);padding:1px 6px;border-radius:4px;font-size:12px}
+ul{padding-left:18px}li{margin:4px 0}
+.row{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--bd);align-items:flex-start}
+.row:last-child{border:0;padding-bottom:0}
+.cmd{font-family:var(--mono);font-size:12.5px;background:var(--acb);color:var(--ac);padding:4px 10px;border-radius:6px;border:1px solid var(--acbd);flex-shrink:0;white-space:nowrap}
+.box{border-radius:8px;padding:11px 14px;margin-top:12px;font-size:13px;line-height:1.6}
+.box.g{background:var(--gb);border:1px solid var(--gbd);color:var(--g)}
+.box.w{background:var(--ab);border:1px solid var(--abd);color:var(--a)}
+.box.e{background:var(--rb);border:1px solid var(--rbd);color:var(--r)}
+.box code{background:rgba(255,255,255,.08);color:inherit}
+.term{background:#0a0c12;border:1px solid var(--bd);border-radius:8px;padding:14px 16px;font-family:var(--mono);font-size:12.5px;color:#a8b4d8;overflow-x:auto;line-height:1.9;white-space:pre}
+.f0{color:var(--r)}.f1{color:var(--a)}.f2{color:var(--g)}.f3{color:#64b5f6}.f4{color:var(--ac)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.wrapx{overflow-x:auto}
+.tbl th{background:var(--s3);color:var(--t2);font-size:11px;text-transform:uppercase;padding:9px 12px;text-align:left}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--bd);color:var(--t2);vertical-align:top}
+.tbl td:first-child{font-family:var(--mono);font-size:12px;color:var(--ac);white-space:nowrap}
+.tbl td.c{text-align:center;font-weight:700}
+.y{color:var(--g)}.n{color:var(--t3)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:12px;margin-right:6px}
+.tag.fix{background:var(--rb);color:var(--r);border:1px solid var(--rbd)}
+.tag.add{background:var(--gb);color:var(--g);border:1px solid var(--gbd)}
+.ts{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--bd);align-items:start}
+.ts:last-child{border:0}
+.tb{font-family:var(--mono);font-size:12px;font-weight:700;padding:6px 8px;border-radius:8px;text-align:center}
+.tb.m{background:var(--acb);color:var(--ac);border:1px solid var(--acbd)}
+.tb.a{background:var(--gb);color:var(--g);border:1px solid var(--gbd)}
+.tb.c{background:var(--ab);color:var(--a);border:1px solid var(--abd)}
+input.in{width:100%;background:#0a0c12;border:1px solid var(--bd);border-radius:8px;color:var(--t);font-family:var(--mono);font-size:16px;padding:10px 12px}
+.pres{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pb{background:var(--s2);border:1px solid var(--bd);color:var(--t2);border-radius:8px;padding:6px 10px;font-family:var(--mono);font-size:12px;cursor:pointer}
+.pb:hover{border-color:var(--ac);color:var(--ac)}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:8px 16px;font-size:13px;cursor:pointer;font-family:var(--sans)}
+.btn.o{background:var(--s3);color:var(--t2)}
+.opt{display:block;width:100%;text-align:left;background:var(--s2);border:1px solid var(--bd);color:var(--t);border-radius:8px;padding:10px 12px;font-size:13.5px;margin-top:7px;cursor:pointer;font-family:var(--sans)}
+.opt:hover:not(:disabled){border-color:var(--ac)}
+.opt.ok{background:var(--gb);border-color:var(--g)}.opt.bad{background:var(--rb);border-color:var(--r)}
+.exp{display:none;margin-top:10px}
+.sc{font-size:34px;font-weight:700;color:var(--ac)}
+@media(max-width:520px){.cmd{white-space:normal}.row{flex-direction:column;gap:6px}.ts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hero">
+<span class="badge">Linux Foundation · Lesson 17</span>
+<h1>Know your files <code>file · stat</code></h1>
+<div class="sub">สรุป · ตัวทดลอง stat format · แก้/เพิ่มเติม · แบบฝึกหัด (เตรียม Cloud Engineer)</div>
+<div class="chips"><span class="chip">⏱ ~25 นาที</span><span class="chip">🛠 SysAdmin / Forensics / Scripting</span><span class="chip">✚ มีหัวข้อเสริม</span></div>
+</div>
+<div class="tabs" id="tabs"></div>
+
+<!-- 1 SUMMARY -->
+<div class="sec show" id="s0">
+<div class="card"><div class="ct">ภาพรวม</div>
+<div class="row"><span class="cmd">file</span><p>บอก <strong>"ชนิดของเนื้อหา"</strong> — ดูจากข้างในไฟล์ ไม่ใช่นามสกุล</p></div>
+<div class="row"><span class="cmd">stat</span><p>บอก <strong>"ข้อมูลเชิงระบบ"</strong> — ขนาด, สิทธิ์, เวลา, inode ฯลฯ (metadata)</p></div></div>
+
+<div class="card"><div class="ct">1 · file — ตรวจชนิดไฟล์</div>
+<p>ไม่สนนามสกุล (<code>.sh</code>, <code>.nomatterwhat</code>) แต่ตรวจ <strong>magic number</strong> (ไบต์หัวไฟล์) กับเนื้อหา และรู้จัก <strong>shebang</strong> (<code>#!/bin/bash</code>)</p>
+<div class="term"><span class="f1">$ file empty.txt</span>      empty
+<span class="f1">$ file notes.txt</span>      ASCII text
+<span class="f1">$ file run.nomatter</span>    Bourne-Again shell script, ASCII text executable
+<span class="f1">$ file /etc</span>           directory
+<span class="f1">$ file /bin/ls</span>         ELF 64-bit LSB pie executable, x86-64 ...
+<span class="f1">$ file a.zip</span>          Zip archive data ...</div>
+<div class="row"><span class="cmd">file -i f</span><p>ผลเป็น <strong>MIME type</strong> เช่น <code>text/plain; charset=us-ascii</code></p></div>
+<div class="row"><span class="cmd">file -s dev</span><p>อ่านเนื้อหาใน <strong>device file</strong> (เช่น <code>/dev/vda1</code>) เพื่อดูชนิด filesystem — ต้องใช้ <code>sudo</code></p></div></div>
+
+<div class="card"><div class="ct">2 · stat — metadata ของไฟล์</div>
+<div class="term"><span class="f1">$ stat notes.sh</span>
+  File: notes.sh
+  Size: <span class="f2">1204</span>      Blocks: <span class="f2">8</span>   IO Block: <span class="f2">4096</span>  regular file
+Device: 8,1   Inode: <span class="f3">1311042</span>   Links: <span class="f1">1</span>
+Access: (<span class="f0">0755/-rwxr-xr-x</span>)  Uid: (1000/mix)  Gid: (1000/mix)
+Access: 2026-11-29 09:10:02   <span class="f4">← atime</span>
+Modify: 2026-11-28 20:15:41   <span class="f4">← mtime</span>
+Change: 2026-11-29 08:55:10   <span class="f4">← ctime</span>
+ Birth: 2026-11-20 14:02:33</div>
+<div class="wrapx"><table class="tbl"><tr><th>ฟิลด์</th><th>ความหมาย</th></tr>
+<tr><td>Size</td><td>ขนาดจริงเป็น bytes</td></tr>
+<tr><td>Blocks</td><td>จำนวนบล็อกที่ใช้บนดิสก์ (หน่วยละ <strong>512 B</strong>)</td></tr>
+<tr><td>IO Block</td><td>ขนาดหน่วยอ่าน/เขียนที่เหมาะสม (มัก 4096)</td></tr>
+<tr><td>Device / Inode</td><td>ดิสก์ที่เก็บ / เลขประจำตัวไฟล์ในระบบไฟล์นั้น</td></tr>
+<tr><td>Links</td><td>จำนวน hard link ที่ชี้มาที่ inode นี้</td></tr>
+<tr><td>Access / Uid / Gid</td><td>สิทธิ์ (octal + สัญลักษณ์) และเจ้าของ/กลุ่ม</td></tr></table></div></div>
+
+<div class="card"><div class="ct">3 · Timestamps ทั้ง 3</div>
+<div class="ts"><div class="tb a">atime</div><p><strong>Access</strong> — อ่านไฟล์ล่าสุด</p></div>
+<div class="ts"><div class="tb m">mtime</div><p><strong>Modify</strong> — แก้ "เนื้อหา" ล่าสุด (<code>ls -l</code> แสดงค่านี้)</p></div>
+<div class="ts"><div class="tb c">ctime</div><p><strong>Change</strong> — แก้ "inode metadata" ล่าสุด (สิทธิ์ เจ้าของ ชื่อ จำนวน link และเนื้อหา) <strong>ไม่ใช่เวลาสร้าง</strong></p></div></div>
+
+<div class="card"><div class="ct">4 · stat options</div>
+<div class="row"><span class="cmd">stat -f f</span><p>ข้อมูลของ <strong>filesystem</strong> ที่ไฟล์อยู่ (เช่น Namelen = ความยาวชื่อไฟล์สูงสุด)</p></div>
+<div class="row"><span class="cmd">stat -t f</span><p>แบบย่อ บรรทัดเดียว (terse)</p></div>
+<div class="row"><span class="cmd">--printf="…"</span><p>กำหนดรูปแบบเอง → ลองในแท็บ "ตัวทดลอง"</p></div></div>
+
+<div class="card"><div class="ct">file vs stat</div>
+<div class="wrapx"><table class="tbl"><tr><th>คำสั่ง</th><th>เน้น</th><th>ตอบคำถาม</th></tr>
+<tr><td>file</td><td>ชนิด & เนื้อหา</td><td>นี่คือ text / Perl script / Zip / ELF?</td></tr>
+<tr><td>stat</td><td>สถานะ & ระบบ</td><td>กี่ไบต์ แก้เมื่อไร สิทธิ์ inode?</td></tr></table></div></div>
+</div>
+
+<!-- 2 LAB -->
+<div class="sec" id="s1">
+<div class="card"><div class="ct">ตัวทดลอง stat --printf</div>
+<p>ไฟล์ตัวอย่าง <code>notes.sh</code> — แก้ format string แล้วดูผลทันที (<code>\n</code> = ขึ้นบรรทัดใหม่)</p>
+<input class="in" id="fm" value="%n  %s bytes  %A (%a)  owner=%U\n" autocomplete="off" spellcheck="false">
+<div class="pres" id="pres"></div>
+<div class="term" id="out" style="min-height:60px"></div>
+<div class="wrapx" style="margin-top:12px"><table class="tbl"><tr><th>Token</th><th>ความหมาย</th><th>Token</th><th>ความหมาย</th></tr>
+<tr><td>%n</td><td>ชื่อไฟล์</td><td>%i</td><td>inode</td></tr>
+<tr><td>%s</td><td>ขนาด (bytes)</td><td>%h</td><td>hard links</td></tr>
+<tr><td>%b</td><td>จำนวนบล็อก</td><td>%F</td><td>ชนิดไฟล์</td></tr>
+<tr><td>%a</td><td>สิทธิ์ octal</td><td>%A</td><td>สิทธิ์แบบ rwx</td></tr>
+<tr><td>%U / %G</td><td>ชื่อเจ้าของ/กลุ่ม</td><td>%u / %g</td><td>UID / GID</td></tr>
+<tr><td>%x</td><td>atime</td><td>%y</td><td>mtime</td></tr>
+<tr><td>%z</td><td>ctime</td><td>%w</td><td>birth</td></tr></table></div>
+<div class="box w">⚠ <code>--printf</code> ไม่ใส่ newline ท้ายให้ ต้องเติม <code>\n</code> เอง ส่วน <code>-c</code> เติมให้อัตโนมัติ</div></div>
+
+<div class="card"><div class="ct">การกระทำไหน → เปลี่ยนเวลาไหน</div>
+<div class="wrapx"><table class="tbl"><tr><th>การกระทำ</th><th>atime</th><th>mtime</th><th>ctime</th></tr>
+<tr><td>cat file</td><td class="c y">✓*</td><td class="c n">–</td><td class="c n">–</td></tr>
+<tr><td>echo x >> file</td><td class="c n">–</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+<tr><td>chmod / chown</td><td class="c n">–</td><td class="c n">–</td><td class="c y">✓</td></tr>
+<tr><td>mv (ในดิสก์เดียวกัน)</td><td class="c n">–</td><td class="c n">–</td><td class="c y">✓</td></tr>
+<tr><td>ln (สร้าง hard link)</td><td class="c n">–</td><td class="c n">–</td><td class="c y">✓</td></tr>
+<tr><td>touch file</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr></table></div>
+<p style="margin-top:8px">* ขึ้นกับ mount option <code>relatime</code> (ดูแท็บเพิ่มเติม) · ctime ตั้งย้อนหลังไม่ได้ จึงใช้เป็นหลักฐานได้ดีกว่า mtime</p></div>
+</div>
+
+<!-- 3 EXTRA -->
+<div class="sec" id="s2">
+<div class="card"><div class="ct">แก้ไขข้อมูลที่คลาดเคลื่อน</div>
+<p><span class="tag fix">แก้</span><strong>Links ของ directory ไม่ใช่ "จำนวนไฟล์ข้างใน"</strong></p>
+<p>ค่า = <code>2 + จำนวน subdirectory</code> (นับ <code>.</code> ของตัวเอง และ <code>..</code> ของแต่ละ subdir) ไฟล์ธรรมดาไม่มีผลต่อค่านี้ ส่วน Links = 0 หมายถึงไม่มีชื่อเหลือ แต่ข้อมูลยังอยู่ได้ถ้ามี process เปิดไฟล์ค้างไว้</p></div>
+<div class="card"><p><span class="tag fix">แก้</span><strong>ctime ≠ เวลาสร้าง / "เนื้อหาหรือสิทธิ์" ไม่ครบ</strong></p>
+<p>ctime คือเวลาที่ <strong>inode</strong> เปลี่ยนล่าสุด รวม owner, permission, rename, link count และการแก้เนื้อหา (เพราะ size/mtime เปลี่ยน) — ผู้เริ่มต้นมักเข้าใจผิดว่าเป็น "creation time"</p></div>
+<div class="card"><p><span class="tag fix">แก้</span><strong>Birth มี Linux ยุคใหม่รองรับแล้ว</strong></p>
+<p>coreutils ≥ 8.32 + kernel ≥ 4.11 (syscall <code>statx</code>) บน ext4/xfs/btrfs แสดง Birth ได้ ใช้ <code>stat -c %w f</code> ถ้าขึ้น <code>-</code> แปลว่า filesystem/เครื่องมือยังไม่รองรับ</p></div>
+<div class="card"><p><span class="tag fix">ปรับ</span><strong>Blocks, file -s, stat -t</strong></p>
+<ul><li>Blocks นับเป็นหน่วย <strong>512 ไบต์</strong> ไม่ใช่ IO Block (4096) — จึงเห็น Size 1204 แต่ Blocks 8</li><li><code>file -s</code> ใช้กับ block/char special file ต้องมีสิทธิ์อ่านอุปกรณ์ (มักต้อง sudo)</li><li><code>stat -t</code> ใช้ได้ แต่งาน script จริงนิยม <code>-c</code>/<code>--printf</code> เพราะเลือกฟิลด์ได้ชัดเจน</li></ul></div>
+
+<div class="card"><div class="ct">✚ หัวข้อที่ขาด — ต้องรู้สำหรับงานจริง</div>
+<p><strong>ตัวเลือก file ที่ใช้บ่อย</strong></p>
+<div class="row"><span class="cmd">file -b f</span><p>brief — ไม่แสดงชื่อไฟล์ (เหมาะกับ script)</p></div>
+<div class="row"><span class="cmd">file --mime-type f</span><p>เอาเฉพาะ MIME เช่น <code>text/x-shellscript</code></p></div>
+<div class="row"><span class="cmd">file -L f</span><p>ตาม symbolic link ไปดูไฟล์ปลายทาง (ค่าปริยายแสดงว่าเป็น symlink)</p></div>
+<div class="row"><span class="cmd">file -f list</span><p>อ่านรายชื่อไฟล์จากไฟล์ list · ฐานข้อมูล magic อยู่ที่ <code>/usr/share/misc/magic.mgc</code></p></div>
+<div class="box g">🔐 <strong>ใช้งานจริง:</strong> ไฟล์ที่อัปโหลดชื่อ <code>photo.jpg</code> อาจเป็น ELF หรือสคริปต์ — <code>file</code> ดูเนื้อหาจึงช่วยตรวจ (แต่เป็น heuristic ไม่ใช่ตัวกันมัลแวร์) และเช็กว่าบินารีเป็น x86-64 หรือ ARM ก่อนนำขึ้น Cloud/Container</div></div>
+
+<div class="card"><p><strong>atime กับ relatime / noatime</strong></p>
+<p>การอัปเดต atime ทุกครั้งที่อ่านทำให้เขียนดิสก์เปลือง Linux ปัจจุบัน mount ด้วย <code>relatime</code> เป็นค่าปริยาย: อัปเดต atime เมื่อ atime เก่ากว่า mtime/ctime หรือเก่ากว่า 24 ชม. ส่วน <code>noatime</code> ปิดทั้งหมด (นิยมบน server/ SSD) — ดังนั้นอย่าเชื่อ atime เป็นหลักฐานการอ่านแบบเป๊ะ ดูด้วย <code>mount | grep relatime</code></p></div>
+<div class="card"><p><strong>Hard link vs Symlink + inode</strong></p>
+<ul><li>Hard link: ชื่อหลายอันชี้ inode เดียวกัน (<code>ln a b</code>) — Links เพิ่ม, ใช้ข้าม filesystem ไม่ได้</li><li>Symlink: ไฟล์พิเศษที่เก็บ path (<code>ln -s</code>) — <code>stat</code> ไม่ตามค่าปริยาย ใช้ <code>stat -L</code></li><li><code>ls -i</code> แสดง inode · <code>df -i</code> เช็ก inode หมด — ดิสก์ยังว่างแต่สร้างไฟล์ไม่ได้เพราะ inode เต็ม (เจอบ่อยกับ log/session เล็กๆ จำนวนมาก)</li></ul></div>
+<div class="card"><p><strong>ใช้เวลาของไฟล์ในงานจริง</strong></p>
+<div class="term">touch -d "2026-01-01 10:00" f   # ตั้ง atime+mtime (ctime = ตอนนี้)
+find /var/log -mtime +30            # แก้เกิน 30 วัน
+find /tmp -ctime -1                  # inode เปลี่ยนใน 24 ชม.
+stat -c '%s %n' *.log                # ขนาด+ชื่อ ให้ script
+stat -c '%a %U:%G %n' /etc/ssh/*     # ตรวจสิทธิ์ (audit)
+du -h f vs ls -lh f                  # ขนาดบนดิสก์ vs ขนาดจริง (sparse file)</div>
+<div class="box w">💡 <code>file</code>/<code>stat</code> เป็นพื้นฐานของ forensics และ audit: ctime ที่เปลี่ยนแปลกๆ แต่ mtime ไม่เปลี่ยน = มีคนเปลี่ยนสิทธิ์/เจ้าของ ไม่ใช่แก้เนื้อหา</div></div>
+</div>
+
+<!-- 4 CHEAT -->
+<div class="sec" id="s3">
+<div class="card"><div class="ct">Cheat Sheet</div>
+<div id="cheat"></div></div>
+</div>
+
+<!-- 5 PRACTICE -->
+<div class="sec" id="s4">
+<div class="card"><div class="ct">แบบฝึกหัด A · เลือกคำสั่ง</div>
+<p>คิดก่อน แล้วกด "ดูเฉลย"</p><div id="ex-list" style="margin-top:10px"></div></div>
+<div class="card"><div class="ct">แบบฝึกหัด B · Quiz</div><div id="quiz"></div></div>
+</div>
+</div>
+
+<script>
+var TABS=['📖 สรุป','🧪 ตัวทดลอง','✚ แก้/เพิ่มเติม','📋 Cheat Sheet','✏️ แบบฝึกหัด'];
+var tb=document.getElementById('tabs');
+TABS.forEach(function(t,i){var b=document.createElement('button');b.className='tab'+(i?'':' on');b.textContent=t;b.onclick=function(){
+document.querySelectorAll('.tab').forEach(function(x,j){x.classList.toggle('on',i==j)});
+document.querySelectorAll('.sec').forEach(function(x,j){x.classList.toggle('show',i==j)});};tb.appendChild(b)});
+
+/* stat lab */
+var D={n:'notes.sh',s:'1204',b:'8',B:'512',a:'755',A:'-rwxr-xr-x',U:'mix',G:'mix',u:'1000',g:'1000',i:'1311042',h:'1',F:'regular file',x:'2026-11-29 09:10:02',y:'2026-11-28 20:15:41',z:'2026-11-29 08:55:10',w:'2026-11-20 14:02:33','%':'%'};
+var PRE=['%n %s\\n','%n  %s bytes  %A (%a)  owner=%U\\n','%i %h %F\\n','atime=%x\\nmtime=%y\\nctime=%z\\n','%a %U:%G %n\\n'];
+function run(){var f=document.getElementById('fm').value;
+ var o=f.replace(/%([a-zA-Z%])/g,function(m,c){return D[c]!==undefined?D[c]:m}).replace(/\\n/g,'\n').replace(/\\t/g,'\t');
+ document.getElementById('out').textContent=o||' ';}
+document.getElementById('fm').oninput=run;
+PRE.forEach(function(p){var b=document.createElement('button');b.className='pb';b.textContent=p;b.onclick=function(){document.getElementById('fm').value=p;run()};document.getElementById('pres').appendChild(b)});
+run();
+
+/* cheat */
+[['file f','ชนิดไฟล์จากเนื้อหา'],['file -i f','MIME type + charset'],['file -b --mime-type f','MIME แบบสั้น ใช้ใน script'],['sudo file -s /dev/vda1','ดู filesystem บน device'],['stat f','metadata ครบ'],['stat -f f','ข้อมูล filesystem'],['stat -t f','ย่อบรรทัดเดียว'],['stat -c "%s %n" f','ฟอร์แมตเอง (มี newline)'],['stat --printf="%i\\n" f','ฟอร์แมตเอง (ต้องใส่ \\n)'],['ls -i / df -i','ดู inode / inode เหลือเท่าไร']].forEach(function(r){
+ document.getElementById('cheat').innerHTML+='<div class="row"><span class="cmd">'+r[0].replace(/</g,'&lt;')+'</span><p>'+r[1]+'</p></div>'});
+
+/* exercises */
+var EX=[
+['ไฟล์ upload ชื่อ report.pdf น่าสงสัย อยากรู้ว่าจริงๆ คืออะไร','file report.pdf  (หรือ file -i เพื่อดู MIME)'],
+['อยากรู้ว่า /dev/vda1 ใช้ filesystem อะไร','sudo file -s /dev/vda1'],
+['อยากรู้ inode และจำนวน hard link ของ /etc/passwd','stat /etc/passwd  หรือ  stat -c "%i %h" /etc/passwd'],
+['พิมพ์เฉพาะสิทธิ์ (octal) + เจ้าของ + ชื่อ ของทุกไฟล์ใน /etc/ssh ให้ script ใช้','stat -c "%a %U %n" /etc/ssh/*'],
+['ไฟล์ config ถูกแก้ แต่ mtime ไม่เปลี่ยน ctime เปลี่ยน คาดว่าเกิดอะไร','มีการเปลี่ยนสิทธิ์/เจ้าของ/ชื่อ หรือ link — ไม่ใช่การแก้เนื้อหา (หรือมีคนแก้เนื้อหาแล้วตั้ง mtime ย้อนกลับด้วย touch -d แต่ ctime จะกลายเป็นเวลาปัจจุบันเสมอ จึงเป็นร่องรอยที่ปลอมยาก)'],
+['ดิสก์ df -h ยังว่าง 50% แต่สร้างไฟล์ไม่ได้ ตรวจอะไร','df -i  (inode เต็ม) แล้วหา directory ที่มีไฟล์เล็กจำนวนมาก']];
+EX.forEach(function(e,i){var d=document.createElement('div');d.style.cssText='border-top:1px solid var(--bd);padding:12px 0';
+d.innerHTML='<p><strong>'+(i+1)+'.</strong> '+e[0]+'</p><button class="btn o" style="margin-top:8px">ดูเฉลย</button><div class="term exp" style="white-space:pre-wrap"></div>';
+d.querySelector('.exp').textContent=e[1];
+d.querySelector('button').onclick=function(){var x=d.querySelector('.exp');x.style.display=x.style.display=='block'?'none':'block'};
+document.getElementById('ex-list').appendChild(d)});
+
+/* quiz */
+var Q=[
+['file ตัดสินชนิดไฟล์จากอะไร?',['นามสกุลไฟล์','เนื้อหาและ magic number','สิทธิ์ของไฟล์','ชื่อเจ้าของไฟล์'],1,'file อ่านเนื้อหา/magic number ไม่สนนามสกุล'],
+['ไฟล์ที่มีบรรทัดแรก #!/bin/bash ชื่อ run.xyz — file จะรายงานว่า?',['data','ASCII text เท่านั้น','Bourne-Again shell script','ไม่รู้จักนามสกุล'],2,'shebang ทำให้ file ระบุเป็น shell script ได้'],
+['file -i ให้ผลลัพธ์แบบใด?',['MIME type','inode','permission','checksum'],0,'-i = MIME type + charset'],
+['ctime คืออะไร?',['เวลาสร้างไฟล์','เวลาที่ inode metadata เปลี่ยนล่าสุด','เวลาเปิดอ่านล่าสุด','เวลา mount'],1,'ctime = change time ของ inode ไม่ใช่ creation'],
+['คำสั่งใดเปลี่ยน ctime แต่ไม่เปลี่ยน mtime?',['echo x >> f','chmod 600 f','cat f','nano f แล้วแก้ข้อความ'],1,'chmod แก้ metadata เท่านั้น'],
+['Links ของ directory ที่มี 3 subdirectory (ไม่นับไฟล์)?',['3','4','5','1'],2,'2 + จำนวน subdir = 5'],
+['stat --printf="%s\\n" f แสดงอะไร?',['inode','ขนาดเป็น bytes','เจ้าของ','blocks'],1,'%s = size'],
+['Blocks ใน stat นับเป็นหน่วยเท่าไร?',['512 ไบต์','1 KB','4 KB','1 MB'],0,'stat รายงาน blocks ทีละ 512 B'],
+['ดิสก์ว่างแต่สร้างไฟล์ใหม่ไม่ได้ น่าจะเพราะ?',['Inode หมด','CPU เต็ม','atime ผิด','file -s ล้มเหลว'],0,'ตรวจด้วย df -i'],
+['ทำไม atime ไม่ควรเป็นหลักฐานอ่านไฟล์แบบเป๊ะ?',['stat อ่านผิด','mount ใช้ relatime/noatime จึงไม่อัปเดตทุกครั้ง','atime เก็บแค่วันที่','ctime ทับค่า'],1,'relatime อัปเดตเฉพาะบางเงื่อนไข']];
+var qi=0,sc=0,qb=document.getElementById('quiz');
+function showQ(){
+ if(qi>=Q.length){qb.innerHTML='<div class="sc">'+sc+' / '+Q.length+'</div><p>'+(sc>=8?'ยอดเยี่ยม พร้อมใช้งานจริง 🎉':sc>=6?'ดีแล้ว ทบทวนแท็บ "แก้/เพิ่มเติม" อีกรอบ':'อ่านสรุปอีกรอบแล้วลองใหม่')+'</p><button class="btn" style="margin-top:10px" onclick="qi=0;sc=0;showQ()">ทำใหม่</button>';return}
+ var q=Q[qi];qb.innerHTML='<div class="ct">ข้อ '+(qi+1)+' / '+Q.length+'</div><p style="color:var(--t);font-size:15px"></p>';
+ qb.querySelector('p').textContent=q[0];
+ q[1].forEach(function(o,i){var b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=function(){
+  qb.querySelectorAll('.opt').forEach(function(x,j){x.disabled=true;if(j==q[2])x.classList.add('ok')});
+  if(i==q[2])sc++;else b.classList.add('bad');
+  var e=document.createElement('div');e.className='box '+(i==q[2]?'g':'w');e.textContent=q[3];qb.appendChild(e);
+  var n=document.createElement('button');n.className='btn';n.style.marginTop='12px';n.textContent=qi==Q.length-1?'ดูคะแนน':'ข้อถัดไป →';n.onclick=function(){qi++;showQ()};qb.appendChild(n)};qb.appendChild(b)});}
+showQ();
+</script>
+</body>
+</html>
